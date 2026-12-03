@@ -1,0 +1,8 @@
+# Copy to .dev.vars locally and replace the example values.
+# Never commit .dev.vars or real credentials.
+SERPAPI_API_KEY=""
+TELEGRAM_BOT_TOKEN=""
+TELEGRAM_CHAT_ID=""
+BOT_WEBHOOK_URL=""
+BOT_WEBHOOK_TOKEN=""
+PRICEPULSE_SIGNING_SECRET=""

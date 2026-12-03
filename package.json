@@ -1,0 +1,9 @@
+{
+  "name": "foglabs-pricepulse-richard-edition",
+  "version": "3.5.2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/parser-smoke.mjs && node tests/ui-smoke.mjs"
+  }
+}

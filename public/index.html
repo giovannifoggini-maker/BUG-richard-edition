@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05080d">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./site.webmanifest">
+<meta name="description" content="FogLabs PricePulse Richard Edition — analisi locale di anomalie di prezzo e segnali di possibile truffa.">
+<title>FogLabs • PricePulse Richard Edition 3.5.2</title>
+<style>
+:root{
+  color-scheme:dark;--bg:#05080d;--panel:#0b1119;--panel2:#0e1722;--line:rgba(143,178,205,.13);
+  --muted:#8796a8;--text:#edf5fb;--sub:#b3c2d1;--cyan:#59e0ef;--blue:#6c8cff;--mint:#68f0bd;
+  --green:#41dca0;--yellow:#f6c96b;--red:#ff667d;--shadow:0 24px 80px rgba(0,0,0,.42);
+  --radius:20px;--font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--font);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:-20%;z-index:-3;pointer-events:none;background:radial-gradient(ellipse at 12% 9%,rgba(28,106,146,.24),transparent 30%),radial-gradient(ellipse at 88% 18%,rgba(35,81,153,.22),transparent 29%),radial-gradient(ellipse at 63% 88%,rgba(20,120,98,.12),transparent 34%),linear-gradient(145deg,#05080d 10%,#07101a 52%,#05080d 100%);animation:ambient 24s ease-in-out infinite alternate}
+body:after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.17;background-image:linear-gradient(rgba(120,180,210,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(120,180,210,.035) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+@keyframes ambient{0%{transform:translate3d(-1%,0,0) scale(1)}100%{transform:translate3d(1.5%,1%,0) scale(1.05)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(87,224,239,.12)}50%{box-shadow:0 0 0 7px rgba(87,224,239,0)}}
+button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}.app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh;max-width:1800px;margin:auto}
+.sidebar{padding:26px 18px 22px;border-right:1px solid var(--line);background:rgba(5,10,16,.72);backdrop-filter:blur(22px);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 27px}.brand-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(88,224,239,.2),rgba(108,140,255,.18));border:1px solid rgba(89,224,239,.32);box-shadow:0 0 34px rgba(70,170,220,.13);color:var(--cyan);font-size:21px;font-weight:900}.brand-mark svg{width:26px;height:26px;display:block}.brand-name{font-size:14px;font-weight:850;letter-spacing:.18em}.brand-sub{font-size:10px;color:var(--muted);letter-spacing:.16em;margin-top:3px}.edition{margin-left:auto;font-size:9px;font-weight:800;letter-spacing:.1em;color:var(--mint);border:1px solid rgba(104,240,189,.25);padding:5px 7px;border-radius:7px;background:rgba(104,240,189,.07)}
+.nav-label{color:#607286;font-size:9px;font-weight:800;letter-spacing:.19em;padding:13px 10px 8px}.nav{display:grid;gap:5px}.nav button{width:100%;display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid transparent;border-radius:12px;background:transparent;color:#9eafbf;text-align:left;font-size:12px;transition:.2s}.nav button:hover{background:rgba(120,160,190,.07);color:white}.nav button.active{background:linear-gradient(100deg,rgba(89,224,239,.13),rgba(108,140,255,.08));border-color:rgba(89,224,239,.18);color:#eafaff;box-shadow:inset 2px 0 var(--cyan)}.nav-ico{width:19px;text-align:center;color:#7e9bae;font-size:15px}.nav button.active .nav-ico{color:var(--cyan)}
+.side-spacer{flex:1}.local-card{border:1px solid rgba(104,240,189,.16);border-radius:15px;padding:13px;background:linear-gradient(145deg,rgba(33,115,98,.12),rgba(10,22,29,.72));margin:15px 3px}.local-dot{display:inline-block;width:7px;height:7px;border-radius:100%;background:var(--green);box-shadow:0 0 10px var(--green);margin-right:7px}.local-title{font-size:11px;font-weight:750}.local-copy{font-size:10px;line-height:1.55;color:var(--muted);margin-top:7px}.side-foot{font-size:9px;color:#526174;line-height:1.6;padding:8px 8px}
+.main{min-width:0;padding:27px clamp(18px,3vw,48px) 46px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:26px}.crumb{font-size:10px;letter-spacing:.18em;color:#72869a;font-weight:750}.crumb b{color:#b8c8d8}.top-actions{display:flex;align-items:center;gap:9px}.mode-pill{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid var(--line);border-radius:99px;background:rgba(12,21,30,.76);font-size:10px;color:#a6bacb}.mode-pill .led{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}.icon-btn{width:35px;height:35px;border:1px solid var(--line);border-radius:11px;color:#9eafbf;background:rgba(12,21,30,.8);transition:.2s}.icon-btn:hover{color:white;border-color:rgba(89,224,239,.4);transform:translateY(-1px)}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin:6px 0 23px;animation:rise .45s ease both}.eyebrow{font-size:9px;color:var(--cyan);letter-spacing:.2em;font-weight:850;margin-bottom:11px}.hero h1{font-size:clamp(28px,3.8vw,44px);line-height:1.04;letter-spacing:-.045em;margin:0;font-weight:820}.hero h1 span{background:linear-gradient(90deg,#f3fbff,#78e7ef 58%,#83a9ff);background-clip:text;color:transparent}.hero p{font-size:12px;color:var(--muted);line-height:1.65;max-width:670px;margin:12px 0 0}.hero-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0}.edition-tag{font-size:9px;letter-spacing:.12em;color:#a8b8cb;background:rgba(108,140,255,.09);border:1px solid rgba(108,140,255,.2);padding:7px 10px;border-radius:8px}.edition-tag strong{color:#a7bcff}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:19px}.stat{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(15,26,38,.9),rgba(8,15,23,.82));padding:15px 16px;box-shadow:0 10px 30px rgba(0,0,0,.13)}.stat:after{content:"";position:absolute;right:-25px;top:-35px;width:95px;height:95px;border-radius:50%;background:var(--glow,rgba(89,224,239,.11));filter:blur(20px)}.stat-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:10px}.stat-icon{color:var(--accent,var(--cyan));font-size:15px}.stat-num{font-size:27px;font-weight:800;letter-spacing:-.04em;margin-top:11px}.stat-foot{font-size:9px;color:#74869a;margin-top:3px}
+.toolbar{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid var(--line);border-radius:16px;background:rgba(9,17,26,.76);backdrop-filter:blur(16px);margin-bottom:16px}.search-wrap{position:relative;flex:1;min-width:150px}.search-wrap .glass{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#6e8799}.search-wrap input{width:100%;height:39px;background:#080f17;border:1px solid rgba(135,164,188,.15);border-radius:11px;color:var(--text);padding:0 13px 0 38px;outline:none;font-size:11px}.search-wrap input:focus,.field input:focus,.field textarea:focus,.field select:focus{border-color:rgba(89,224,239,.55);box-shadow:0 0 0 3px rgba(89,224,239,.08)}.select{height:39px;padding:0 30px 0 12px;background:#080f17;border:1px solid rgba(135,164,188,.15);border-radius:11px;color:#b9c9d8;font-size:10px;outline:none}.btn{border:1px solid transparent;border-radius:10px;padding:10px 13px;font-size:10px;font-weight:800;letter-spacing:.015em;transition:.2s;white-space:nowrap}.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}.btn-primary{color:#061118;background:linear-gradient(100deg,#67e6ec,#72dcb8);box-shadow:0 7px 20px rgba(89,224,239,.12)}.btn-secondary{color:#b6c8d7;background:#111d29;border-color:var(--line)}.btn-danger{color:#ff9baa;background:rgba(255,102,125,.09);border-color:rgba(255,102,125,.2)}.btn-small{padding:7px 9px;font-size:9px}
+.category-row{display:flex;align-items:center;gap:7px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:thin;scrollbar-color:#233746 transparent}.category-chip{border:1px solid var(--line);background:rgba(10,19,28,.76);color:#8ea0b3;border-radius:99px;padding:8px 12px;font-size:9px;font-weight:720;white-space:nowrap;transition:.2s}.category-chip:hover{color:white;border-color:rgba(89,224,239,.3)}.category-chip.active{background:rgba(89,224,239,.12);border-color:rgba(89,224,239,.34);color:#a9f6f5}
+.workspace{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(330px,.82fr);gap:15px;align-items:start}.panel{border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(145deg,rgba(13,23,34,.91),rgba(7,13,21,.92));box-shadow:var(--shadow);overflow:hidden}.panel-head{padding:17px 18px 14px;display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line)}.panel-title{font-size:12px;font-weight:800;letter-spacing:.015em}.panel-sub{font-size:9px;color:var(--muted);margin-top:5px}.count{font-size:9px;color:#9ceee4;background:rgba(89,224,239,.09);border:1px solid rgba(89,224,239,.18);padding:5px 8px;border-radius:99px}.tabs{display:flex;gap:5px;padding:11px 15px 0;overflow:auto}.tab{border:0;background:transparent;color:#7f91a4;padding:8px 10px;border-bottom:2px solid transparent;font-size:9px;font-weight:750;white-space:nowrap}.tab.active{color:#b5eff1;border-bottom-color:var(--cyan)}.alert-list{padding:9px;display:grid;gap:8px;max-height:720px;overflow:auto}.alert-card{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px;border:1px solid rgba(133,163,190,.12);border-radius:14px;background:rgba(11,21,31,.72);transition:.22s;animation:rise .25s ease both}.alert-card:hover{border-color:rgba(89,224,239,.3);background:rgba(15,30,42,.92);transform:translateY(-1px)}.product-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:19px;background:linear-gradient(145deg,rgba(89,224,239,.11),rgba(108,140,255,.12));border:1px solid rgba(89,224,239,.13)}.alert-main{min-width:0}.alert-name{font-size:11px;font-weight:780;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.alert-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:9px;color:var(--muted);margin-top:5px}.store-dot{width:5px;height:5px;border-radius:50%;background:#75a7c7;display:inline-block}.alert-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.tag{font-size:8px;font-weight:800;letter-spacing:.04em;border-radius:5px;padding:4px 6px;border:1px solid}.tag-price{color:#ffc977;background:rgba(246,201,107,.08);border-color:rgba(246,201,107,.2)}.tag-scam{color:#ff8798;background:rgba(255,102,125,.08);border-color:rgba(255,102,125,.2)}.tag-both{color:#ffa8c6;background:rgba(255,102,160,.1);border-color:rgba(255,102,160,.22)}.tag-neutral{color:#8fe5da;background:rgba(89,224,239,.07);border-color:rgba(89,224,239,.18)}.price-side{text-align:right;min-width:97px}.current-price{font-size:17px;font-weight:850;letter-spacing:-.04em}.ref-price{font-size:9px;color:#718397;text-decoration:line-through;margin-top:2px}.discount{font-size:10px;color:var(--yellow);font-weight:850;margin-top:5px}.risk-line{display:flex;align-items:center;justify-content:flex-end;gap:5px;font-size:8px;color:#8597a8;margin-top:4px}.risk-dot{width:6px;height:6px;border-radius:50%;background:var(--risk,var(--yellow))}.card-actions{grid-column:2/4;display:flex;justify-content:flex-end;gap:6px;margin-top:-3px}.empty{padding:42px 18px;text-align:center;color:#8294a7}.empty-ico{font-size:28px;margin-bottom:10px}.empty strong{display:block;color:#cad7e4;font-size:12px}.empty span{font-size:10px;line-height:1.6;display:block;margin-top:6px}
+.analyzer{position:sticky;top:18px}.analyzer-top{padding:18px 19px 15px;border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 92% 8%,rgba(89,224,239,.1),transparent 40%)}.analyzer-label{font-size:9px;color:var(--cyan);letter-spacing:.17em;font-weight:850}.analyzer-title{font-size:18px;letter-spacing:-.03em;font-weight:830;margin-top:7px}.analyzer-desc{font-size:10px;line-height:1.55;color:var(--muted);margin-top:6px}.form{padding:16px 18px 18px;display:grid;gap:11px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:grid;gap:6px;min-width:0}.field label{font-size:9px;color:#9dafc0;font-weight:730}.field input,.field select,.field textarea{width:100%;min-width:0;background:#080f17;border:1px solid rgba(135,164,188,.16);border-radius:10px;padding:10px 11px;color:#eaf4fb;font-size:10px;outline:none;transition:.2s}.field textarea{min-height:105px;resize:vertical;line-height:1.5}.field input::placeholder,.field textarea::placeholder{color:#53677b}.hint{font-size:8px;color:#687d91;line-height:1.45}.form-actions{display:flex;gap:8px;align-items:center}.form-actions .btn{flex:1}.analysis-result{display:none;margin:0 18px 18px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(5,12,19,.78)}.analysis-result.show{display:block;animation:rise .3s ease}.result-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border-bottom:1px solid var(--line)}.score-ring{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:850;border:3px solid var(--score-color,var(--green));box-shadow:0 0 20px color-mix(in srgb,var(--score-color,var(--green)) 18%,transparent)}.result-heading{flex:1}.result-heading strong{font-size:11px;display:block}.result-heading span{font-size:9px;color:var(--muted);display:block;margin-top:4px}.result-body{padding:12px 13px}.result-section{font-size:8px;color:#7e94a8;letter-spacing:.15em;font-weight:850;margin-bottom:8px}.finding{display:flex;gap:8px;font-size:9px;line-height:1.5;color:#b8c7d5;margin:7px 0}.finding i{font-style:normal;color:var(--yellow)}.ok-finding{color:#8ddbb9}.disclaimer{font-size:8px;color:#63778a;line-height:1.5;margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}.mini-panel{padding:16px 17px}.mini-title{font-size:11px;font-weight:800}.mini-sub{font-size:9px;color:var(--muted);margin-top:5px}.rule-list{display:grid;gap:10px;margin-top:14px}.rule{display:flex;align-items:center;gap:9px;font-size:9px;color:#a9b8c7}.rule-icon{width:25px;height:25px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;color:var(--cyan);background:rgba(89,224,239,.05)}.rule strong{margin-left:auto;color:#d4e0ea;font-size:9px}.footer-note{margin-top:18px;padding:13px 16px;border:1px solid rgba(246,201,107,.14);background:rgba(246,201,107,.035);border-radius:12px;color:#a9a28d;font-size:9px;line-height:1.6}.footer-note b{color:#e4ca8e}
+.view{display:none}.view.active{display:block}.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:20px;z-index:30}.modal-backdrop.show{display:flex}.modal{width:min(560px,100%);max-height:88vh;overflow:auto;border:1px solid rgba(123,177,204,.22);border-radius:19px;background:linear-gradient(145deg,#101b28,#080e16);box-shadow:0 30px 100px rgba(0,0,0,.65)}.modal-head{display:flex;align-items:center;justify-content:space-between;padding:17px 18px;border-bottom:1px solid var(--line)}.modal-head strong{font-size:12px}.modal-body{padding:18px}.modal-body p{font-size:10px;line-height:1.7;color:#9aabbb}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}.setting-row:last-child{border:0}.setting-row label{font-size:10px;color:#c0cfdb}.setting-row small{display:block;color:var(--muted);font-size:8px;margin-top:4px}.setting-row input[type=range]{width:135px;accent-color:var(--cyan)}.toast{position:fixed;right:22px;bottom:22px;z-index:60;padding:12px 15px;border:1px solid rgba(89,224,239,.25);border-radius:12px;background:#101d29;color:#dffaff;font-size:10px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s}.toast.show{opacity:1;transform:translateY(0)}.mobile-menu{display:none}
+
+.key-memory-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:9px;padding:9px 10px;border:1px solid rgba(180,221,134,.12);border-radius:10px;background:rgba(5,12,7,.55)}.key-memory-row label{display:flex;align-items:center;gap:8px;font-size:9px;color:#c5d5ba}.key-memory-row input{width:16px;height:16px;accent-color:#c9ff45}.key-memory-row .btn{font-size:9px;padding:8px 10px}.key-security-note{font-size:9px;line-height:1.55;color:#a6b59b;border-left:2px solid rgba(201,255,69,.45);padding-left:10px;margin:9px 0 0}.detail-history{margin:14px 0;padding:13px;border:1px solid rgba(201,255,69,.17);border-radius:14px;background:linear-gradient(145deg,rgba(20,33,12,.54),rgba(5,10,6,.78))}.detail-history-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.detail-history-head strong{display:block;color:#e8f6dd;font-size:10px}.detail-history-head small{display:block;color:#8f9e84;font-size:8px;margin-top:4px;line-height:1.5}.detail-history-current{font-size:15px;font-weight:850;color:#d8ff72;white-space:nowrap}.detail-history-chart{min-height:110px;margin-top:8px;display:flex;align-items:center;justify-content:center}.detail-history-chart .price-svg{max-height:160px}.detail-history-empty{font-size:9px;color:#a0ae96;text-align:center;padding:17px 8px;line-height:1.55}.detail-history-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:9px;border-top:1px solid rgba(180,221,134,.1)}.detail-history-metrics span{display:block;font-size:7px;letter-spacing:.1em;color:#84927a}.detail-history-metrics b{display:block;font-size:9px;color:#d8e6c9;margin-top:4px}
+.integration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-items:start}.integration-card{padding:18px}.integration-card h3{margin:0;font-size:13px}.integration-card p{font-size:10px;line-height:1.6;color:var(--muted)}.integration-status{display:flex;align-items:center;gap:8px;font-size:9px;font-weight:800;letter-spacing:.08em;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(5,12,19,.62);margin:12px 0}.integration-status .dot{width:7px;height:7px;border-radius:50%;background:#697c90}.integration-status.connected{color:#8cf0c0;border-color:rgba(104,240,189,.22)}.integration-status.connected .dot{background:#68f0bd;box-shadow:0 0 10px #68f0bd}.integration-status.offline{color:#f6c96b}.integration-status.offline .dot{background:#f6c96b}.secret-list{display:grid;gap:7px;margin:12px 0}.secret-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(3,8,14,.5);font-size:9px}.secret-item code{color:#8fe8ec;overflow-wrap:anywhere}.integration-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}.integration-form input,.secret-entry input{height:39px;min-width:0;width:100%;background:#080f17;border:1px solid rgba(135,164,188,.16);border-radius:10px;padding:0 11px;color:#eaf4fb;font-size:10px;outline:none}.secret-entry{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px;margin-top:8px}.secret-entry .btn{padding:9px 10px}.field .hint{display:block;margin-top:7px}.provider-summary{font-size:9px;color:#a8bbca;padding:9px 10px;border:1px solid rgba(89,224,239,.14);border-radius:10px;background:rgba(15,35,45,.35);line-height:1.55;margin-bottom:8px}.provider-results{display:grid;gap:8px;margin-top:12px}.provider-case{border:1px solid rgba(246,201,107,.2);background:rgba(28,24,16,.33);border-radius:12px;padding:11px}.provider-case strong{font-size:10px;line-height:1.45;display:block}.provider-case small{display:block;color:var(--muted);font-size:9px;margin-top:4px;line-height:1.5}.provider-case .provider-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.toggle-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);margin-top:10px}.toggle-line label{font-size:10px;color:#c0cfdb}.integration-note{font-size:9px!important;color:#8499ac!important;border-left:2px solid rgba(89,224,239,.5);padding-left:10px;margin-top:13px!important}
+@media(max-width:1100px){.app{grid-template-columns:215px minmax(0,1fr)}.workspace{grid-template-columns:minmax(0,1fr)}.analyzer{position:static}.alert-list{max-height:560px}}
+@media(max-width:720px){.integration-grid{grid-template-columns:1fr}.integration-form{grid-template-columns:minmax(0,1fr)}.secret-entry{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.secret-entry input{grid-column:1/3}.app{display:block}.sidebar{position:fixed;left:0;top:0;bottom:0;width:260px;height:100dvh;transform:translateX(-105%);transition:.25s;box-shadow:var(--shadow)}.sidebar.open{transform:translateX(0)}.main{padding:18px 14px 32px}.mobile-menu{display:inline-grid}.topbar{margin-bottom:19px}.hero{align-items:flex-start}.hero-right{display:none}.stats{grid-template-columns:1fr 1fr;gap:8px}.stat{padding:12px}.stat-num{font-size:23px}.toolbar{flex-wrap:wrap}.search-wrap{flex-basis:100%}.toolbar .select{flex:1}.category-row{margin-right:-14px}.workspace{gap:12px}.bottom-grid{grid-template-columns:1fr}.alert-card{grid-template-columns:38px minmax(0,1fr) auto;padding:10px;gap:9px}.product-icon{width:38px;height:38px}.price-side{min-width:81px}.current-price{font-size:15px}.alert-name{font-size:10px}.form-grid{grid-template-columns:1fr 1fr}.panel{border-radius:16px}.top-actions .mode-pill{font-size:9px;padding:7px 9px}}
+@media(max-width:390px){.form-grid{grid-template-columns:1fr}.alert-card{grid-template-columns:34px minmax(0,1fr)}.price-side{grid-column:2;text-align:left;display:flex;gap:9px;align-items:center}.ref-price,.discount,.risk-line{margin:0}.card-actions{grid-column:1/3}}
+
+/* ===== FOGLABS PRICEPULSE RICHARD EDITION 3.5.2 · MAC LIME DASHBOARD ===== */
+:root{
+ --bg:#020503;--panel:#07100c;--panel2:#0a1710;--line:rgba(184,229,146,.115);
+ --muted:#87968a;--text:#f2f7ee;--sub:#c0ceb8;--cyan:#c9ff45;--blue:#8ebc43;--mint:#b6ed62;
+ --green:#8ed84b;--yellow:#f3d66b;--red:#ff7587;--shadow:0 25px 85px rgba(0,0,0,.58);
+ --radius:22px;
+}
+html{background:#020503}
+body{background:#020503;color:var(--text)}
+body:before{inset:-18%;background:
+ radial-gradient(ellipse at 12% 18%,rgba(144,190,42,.22),transparent 29%),
+ radial-gradient(ellipse at 7% 56%,rgba(75,126,37,.12),transparent 27%),
+ radial-gradient(ellipse at 88% 7%,rgba(59,104,39,.13),transparent 25%),
+ radial-gradient(ellipse at 70% 92%,rgba(36,94,50,.12),transparent 33%),
+ linear-gradient(132deg,#010301 0%,#030805 47%,#020503 100%);
+ filter:saturate(1.05);animation:macAmbient 28s cubic-bezier(.45,0,.55,1) infinite alternate}
+body:after{opacity:.34;background:radial-gradient(ellipse at 17% 30%,rgba(195,255,70,.05),transparent 30%),radial-gradient(ellipse at 50% 50%,transparent 42%,rgba(0,0,0,.66) 100%);background-size:cover;mask-image:none}
+@keyframes macAmbient{0%{transform:translate3d(-1.2%,-.4%,0) scale(1)}50%{transform:translate3d(.8%,.6%,0) scale(1.035)}100%{transform:translate3d(1.6%,1%,0) scale(1.055)}}
+.app{grid-template-columns:76px minmax(0,1fr);max-width:1840px}
+.sidebar{padding:19px 9px 16px;background:rgba(2,6,3,.78);border-right:1px solid rgba(195,235,153,.09);backdrop-filter:blur(28px);box-shadow:12px 0 55px rgba(0,0,0,.2)}
+.brand{justify-content:center;padding:3px 0 27px;gap:0}.brand-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#d2ff55,#82ca35);border:1px solid rgba(230,255,178,.45);box-shadow:0 0 34px rgba(178,255,55,.22);color:#142009;font-size:23px}.brand-mark svg{width:27px;height:27px}
+.brand>div:not(.brand-mark),.brand .edition{display:none}
+.nav-label{font-size:0;padding:12px 0 7px;text-align:center}.nav{gap:9px}.nav button{height:43px;width:54px;margin:auto;padding:0;justify-content:center;border-radius:15px;color:#859184;background:transparent;transition:background .28s,border-color .28s,color .28s,transform .28s}
+.nav button .nav-text{display:none}.nav-ico{font-size:18px;color:#8b9b84;width:auto}.nav button.active{background:linear-gradient(145deg,rgba(194,255,64,.18),rgba(70,118,39,.08));border-color:rgba(199,255,69,.19);color:#edffd2;box-shadow:inset 0 0 20px rgba(168,237,62,.045),0 0 22px rgba(174,245,65,.045)}.nav button.active .nav-ico{color:#d0ff57}.nav button:hover{background:rgba(185,240,92,.09);color:#f4ffdf;transform:translateY(-1px)}
+.local-card{width:52px;height:49px;padding:0;margin:12px auto;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(164,222,62,.13),rgba(5,14,8,.7));border-color:rgba(187,244,99,.13)}.local-title{font-size:0}.local-copy,.side-foot{display:none}.local-dot{width:8px;height:8px;margin:0}
+.main{padding:22px clamp(18px,3vw,44px) 48px;min-width:0}.topbar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;margin-bottom:27px}.topbar-left{display:flex;align-items:center;gap:12px;min-width:0}.crumb{font-size:9px;letter-spacing:.17em;color:#80917b}.crumb b{color:#d4e5c4}.crumb-slash{color:#455342}
+.top-nav{display:flex;align-items:center;gap:4px;padding:5px;border:1px solid rgba(177,223,135,.12);border-radius:999px;background:rgba(7,15,9,.78);box-shadow:0 12px 34px rgba(0,0,0,.28);backdrop-filter:blur(24px)}.top-nav button{border:0;background:transparent;color:#9aa995;border-radius:999px;padding:9px 16px;font-size:9px;font-weight:760;white-space:nowrap;transition:.24s}.top-nav button:hover{color:#f2ffdc;background:rgba(185,237,95,.07)}.top-nav button.active{color:#eaffc6;background:linear-gradient(100deg,rgba(191,255,73,.14),rgba(106,160,50,.09));box-shadow:inset 0 0 0 1px rgba(190,245,91,.13)}
+.top-actions{justify-self:end;gap:8px}.mode-pill{background:rgba(8,17,10,.78);border-color:rgba(184,229,146,.13);color:#bac9b2;backdrop-filter:blur(16px);font-size:9px}.mode-pill .led{background:#baff45;box-shadow:0 0 11px #baff45}.icon-btn{background:rgba(8,16,10,.8);border-color:rgba(184,229,146,.13);color:#b4c3a9;border-radius:12px}.icon-btn:hover{color:#e5ffbd;border-color:rgba(201,255,69,.34)}
+.hero{margin:8px 0 21px;align-items:flex-end}.eyebrow,.analyzer-label{color:#c3f64a}.hero h1{font-size:clamp(28px,3.3vw,41px);letter-spacing:-.05em;line-height:1.07}.hero h1 span{background:linear-gradient(95deg,#f3f8e9 0%,#d1ff65 43%,#8bcf4c 100%);background-clip:text;color:transparent}.hero p{color:#91a08e;font-size:11px;max-width:600px}.edition-tag{background:rgba(174,223,75,.07);border-color:rgba(186,239,83,.17);color:#bcc9ad}.edition-tag strong{color:#d4ff70}
+.stats{gap:11px;margin-bottom:17px}.stat{min-height:110px;padding:15px 16px 13px;border-radius:18px;border-color:rgba(180,221,134,.12);background:linear-gradient(145deg,rgba(12,24,14,.91),rgba(4,10,6,.86));box-shadow:0 12px 35px rgba(0,0,0,.2),inset 0 1px 0 rgba(230,255,203,.025)}.stat:after{right:-16px;top:-35px;width:110px;height:110px;background:var(--glow,rgba(180,255,62,.12));filter:blur(29px)}.stat-top{color:#95a38e;font-size:9px;letter-spacing:.04em}.stat-num{font-size:26px;color:#f1f8e9;margin-top:8px}.stat-foot{font-size:8px;color:#768574}.stat-icon{color:var(--accent,var(--cyan))}
+.market-board{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(220px,.72fr);gap:13px;margin:0 0 17px;align-items:stretch}.history-panel{min-width:0;background:linear-gradient(145deg,rgba(8,19,11,.94),rgba(3,8,5,.95))}.history-head{padding-bottom:11px}.history-select-wrap{display:flex;align-items:center;gap:9px}.history-select-wrap label{font-size:8px;letter-spacing:.1em;color:#7f9078}.history-select-wrap .select{height:33px;max-width:220px}.history-chart-wrap{min-height:218px;padding:8px 15px 0;display:flex;align-items:center;justify-content:center;overflow:hidden}.price-svg{display:block;width:100%;height:auto;max-height:250px;overflow:visible}.chart-grid{stroke:rgba(176,216,128,.1);stroke-width:1;stroke-dasharray:3 7}.chart-axis{fill:#73816e;font-size:10px;font-family:inherit}.chart-line{fill:none;stroke:#c7ff45;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chart-point{fill:#d9ff74;stroke:#263d12;stroke-width:2;filter:drop-shadow(0 0 7px rgba(198,255,69,.65))}.chart-empty{min-height:205px;width:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:9px;color:#a9b79f}.chart-empty-icon{width:38px;height:38px;border:1px solid rgba(201,255,69,.16);border-radius:13px;display:grid;place-items:center;color:#c9ff45;background:rgba(191,255,69,.06);font-size:19px}.chart-empty strong{font-size:11px;color:#dce8d1}.chart-empty small{font-size:9px;color:#788773;max-width:350px;line-height:1.5}.history-foot{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;border-top:1px solid rgba(180,221,134,.1);padding:12px 17px 14px}.history-foot div{display:grid;gap:5px}.history-foot span{font-size:7px;letter-spacing:.11em;color:#788872}.history-foot strong{font-size:11px;font-weight:800;color:#d8e6c9}.snapshot-stack{display:grid;gap:10px}.snapshot-card{min-height:96px;display:flex;flex-direction:column;justify-content:center;padding:13px 15px;border:1px solid rgba(180,221,134,.12);border-radius:17px;background:linear-gradient(145deg,rgba(10,22,12,.92),rgba(4,9,5,.93));box-shadow:0 12px 30px rgba(0,0,0,.18);position:relative;overflow:hidden}.snapshot-card:after{content:"";position:absolute;right:-20px;bottom:-38px;width:100px;height:90px;border-radius:50%;background:rgba(171,231,65,.08);filter:blur(25px);pointer-events:none}.snapshot-lime{border-color:rgba(198,255,69,.19);background:linear-gradient(130deg,rgba(27,45,13,.85),rgba(5,13,7,.94))}.snapshot-top{display:flex;align-items:center;justify-content:space-between;font-size:7px;letter-spacing:.13em;color:#90a084;font-weight:850}.snapshot-glyph{font-size:14px;color:#c9ff45}.snapshot-card>strong{font-size:23px;letter-spacing:-.04em;color:#edffdc;margin-top:7px;line-height:1}.snapshot-card small{font-size:8px;color:#83917b;line-height:1.45;margin-top:5px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.snapshot-track{height:3px;background:rgba(201,255,69,.09);border-radius:9px;margin-top:10px;overflow:hidden}.snapshot-track i{height:100%;width:35%;display:block;border-radius:9px;background:linear-gradient(90deg,#6cbf36,#d5ff52);box-shadow:0 0 12px rgba(196,255,69,.38)}.snapshot-bottom{font-size:7px;color:#798973;letter-spacing:.1em;margin-top:8px}.snapshot-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#c9ff45;box-shadow:0 0 7px #c9ff45;margin-right:5px}
+.toolbar{padding:10px;border-radius:15px;background:rgba(5,13,7,.78);border-color:rgba(180,221,134,.1);box-shadow:0 10px 28px rgba(0,0,0,.15);backdrop-filter:blur(18px)}.search-wrap input,.select,.field input,.field select,.field textarea,.integration-form input,.secret-entry input{background:#050b07;border-color:rgba(177,219,129,.13);color:#e9f4e0}.search-wrap input:focus,.field input:focus,.field textarea:focus,.field select:focus{border-color:rgba(201,255,69,.5);box-shadow:0 0 0 3px rgba(201,255,69,.07)}.btn-primary{color:#14200a;background:linear-gradient(105deg,#d5ff59,#9fdb46);box-shadow:0 7px 22px rgba(176,239,55,.14)}.btn-secondary{color:#c1d0b8;background:rgba(17,29,17,.86);border-color:rgba(184,229,146,.13)}.btn-secondary:hover{border-color:rgba(201,255,69,.28);color:#f2ffd9}.btn-danger{color:#ff9daa;background:rgba(255,102,125,.08)}
+.category-chip{background:rgba(5,13,7,.74);border-color:rgba(180,221,134,.11);color:#94a38c}.category-chip:hover{border-color:rgba(201,255,69,.25)}.category-chip.active{background:rgba(191,255,69,.1);border-color:rgba(201,255,69,.34);color:#d9ff83}
+.panel{border-color:rgba(180,221,134,.12);background:linear-gradient(145deg,rgba(8,18,10,.94),rgba(3,8,5,.95));box-shadow:0 20px 60px rgba(0,0,0,.34),inset 0 1px 0 rgba(230,255,203,.018)}.panel-head{border-color:rgba(180,221,134,.1)}.panel-title{color:#e8f3df}.panel-sub{color:#82917b}.count{color:#d5fa79;background:rgba(194,255,69,.07);border-color:rgba(194,255,69,.16)}.tabs .tab.active{color:#d8ff7c;border-bottom-color:#c9ff45}.alert-card{background:rgba(7,16,9,.72);border-color:rgba(180,221,134,.1)}.alert-card:hover{border-color:rgba(201,255,69,.26);background:rgba(13,25,11,.9)}.product-icon{background:linear-gradient(145deg,rgba(185,242,73,.11),rgba(70,128,35,.1));border-color:rgba(201,255,69,.13)}.store-dot{background:#b6e65c}.tag-neutral{color:#d7f58e;background:rgba(183,238,84,.07);border-color:rgba(183,238,84,.17)}.alert-meta{color:#8a9983}.current-price{color:#f2f8eb}.discount{color:#d5ff67}.risk-line{color:#899781}
+.analyzer-top{background:radial-gradient(ellipse at 92% 8%,rgba(188,244,70,.1),transparent 43%);border-color:rgba(180,221,134,.1)}.analyzer-title{color:#edf7e4}.analyzer-desc{color:#91a08a}.form{gap:12px}.field label{color:#b0bea8}.field .hint,.hint{color:#7b8b75}.analysis-result{background:rgba(4,11,6,.83);border-color:rgba(180,221,134,.12)}.result-head{border-color:rgba(180,221,134,.1)}.result-section{color:#92a287}.finding{color:#c3d0bb}.ok-finding{color:#c4ef8c}
+.bottom-grid{gap:13px}.mini-panel{background:linear-gradient(145deg,rgba(8,18,10,.94),rgba(3,8,5,.95))}.mini-title{color:#e7f2de}.mini-sub{color:#85947e}.rule{color:#afbea7}.rule-icon{color:#cbff59;background:rgba(194,255,69,.05);border-color:rgba(194,255,69,.12)}.rule strong{color:#e0edcf}.footer-note{background:rgba(192,255,73,.035);border-color:rgba(192,255,73,.13);color:#a5b297}.footer-note b{color:#d5f48b}
+.integration-card h3{color:#ebf6e1}.integration-status{background:rgba(4,10,5,.65);border-color:rgba(180,221,134,.12)}.integration-status.connected{color:#d5ff79;border-color:rgba(201,255,69,.22)}.integration-status.connected .dot{background:#c9ff45;box-shadow:0 0 10px #c9ff45}.integration-status.offline{color:#e9cc76}.integration-status.offline .dot{background:#e8c96c}.secret-item{background:rgba(3,8,4,.54);border-color:rgba(180,221,134,.11)}.secret-item code{color:#d4f77c}.toggle-line{border-color:rgba(180,221,134,.1)}.toggle-line label{color:#c3d0ba}.integration-note{border-left-color:rgba(201,255,69,.45);color:#8c9b85!important}.provider-summary{color:#cad9c0;border-color:rgba(201,255,69,.14);background:rgba(168,219,61,.05)}.provider-case{border-color:rgba(201,255,69,.17);background:rgba(23,32,12,.35)}
+.modal{border-color:rgba(201,255,69,.2);background:linear-gradient(145deg,#10190d,#050905)}.modal-head{border-color:rgba(180,221,134,.11)}.modal-body p{color:#a6b59b}.setting-row{border-color:rgba(180,221,134,.1)}.setting-row label{color:#d0dec5}.setting-row input[type=range]{accent-color:#c9ff45}.toast{border-color:rgba(201,255,69,.25);background:#101b0d;color:#edffd6}
+@media(max-width:1100px){.app{grid-template-columns:76px minmax(0,1fr)}.market-board{grid-template-columns:minmax(0,1fr)}.snapshot-stack{grid-template-columns:repeat(3,minmax(0,1fr))}.snapshot-card{min-height:105px}.workspace{grid-template-columns:minmax(0,1fr)}.analyzer{position:static}}
+@media(max-width:820px){.topbar{grid-template-columns:1fr auto;row-gap:10px}.top-nav{grid-row:2;grid-column:1/3;justify-self:start;max-width:100%;overflow-x:auto}.top-actions{grid-column:2;grid-row:1}.topbar-left{grid-column:1;grid-row:1}.top-nav button{padding:8px 13px}.snapshot-stack{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:720px){.app{display:block}.sidebar{position:fixed;left:0;top:0;bottom:0;width:260px;height:100dvh;padding:23px 17px;transform:translateX(-105%);transition:.25s;box-shadow:var(--shadow);z-index:25}.sidebar.open{transform:translateX(0)}.brand{justify-content:flex-start;gap:10px;padding:4px 8px 26px}.brand>div:not(.brand-mark),.brand .edition{display:block}.brand .edition{margin-left:auto}.nav-label{font-size:9px;padding:13px 10px 8px;text-align:left}.nav button{width:100%;height:auto;margin:0;padding:11px 12px;justify-content:flex-start}.nav button .nav-text{display:inline;font-size:12px}.local-card{width:auto;height:auto;display:block;padding:13px;margin:15px 3px}.local-title{font-size:11px}.local-dot{margin-right:7px}.local-copy,.side-foot{display:block}.main{padding:17px 14px 32px}.topbar{grid-template-columns:1fr auto;gap:10px;margin-bottom:20px}.top-nav{grid-row:2;grid-column:1/3;width:100%;justify-content:flex-start}.top-nav button{flex:1;padding:8px 9px;font-size:8px}.top-actions .mode-pill{font-size:8px;padding:7px 8px;max-width:155px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hero{align-items:flex-start}.hero-right{display:none}.stats{grid-template-columns:1fr 1fr;gap:8px}.stat{padding:12px;min-height:99px}.stat-num{font-size:23px}.market-board{grid-template-columns:1fr}.history-chart-wrap{min-height:180px;padding:8px 7px 0}.history-foot{grid-template-columns:1fr 1fr}.snapshot-stack{grid-template-columns:1fr 1fr 1fr;gap:7px}.snapshot-card{padding:10px 9px;min-height:100px}.snapshot-card>strong{font-size:19px}.snapshot-card small{font-size:7px;white-space:normal}.history-select-wrap label{display:none}.history-select-wrap .select{max-width:145px}.toolbar{flex-wrap:wrap}.search-wrap{flex-basis:100%}.toolbar .select{flex:1}.category-row{margin-right:-14px}.workspace{gap:12px}.bottom-grid{grid-template-columns:1fr}.alert-card{grid-template-columns:38px minmax(0,1fr) auto;padding:10px;gap:9px}.product-icon{width:38px;height:38px}.price-side{min-width:81px}.current-price{font-size:15px}.alert-name{font-size:10px}.form-grid{grid-template-columns:1fr 1fr}.panel{border-radius:17px}}
+@media(max-width:420px){.crumb{font-size:8px}.top-actions .mode-pill{max-width:125px}.top-nav button{font-size:7px;padding:8px 5px}.snapshot-stack{grid-template-columns:1fr}.snapshot-card{min-height:90px}.history-foot{gap:8px}.history-foot strong{font-size:10px}.form-grid{grid-template-columns:1fr}.alert-card{grid-template-columns:34px minmax(0,1fr)}.price-side{grid-column:2;text-align:left;display:flex;gap:9px;align-items:center}.ref-price,.discount,.risk-line{margin:0}.card-actions{grid-column:1/3}.secret-entry{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.secret-entry input{grid-column:1/3}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand" aria-label="FogLabs PricePulse Richard Edition"><div class="brand-mark" title="FogLabs" aria-hidden="true"><svg viewBox="0 0 64 64" role="img"><path d="M18 48V16h30M18 29h23" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="m25 42 9-9 7 4 10-13" fill="none" stroke="#152208" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="51" cy="24" r="3.5" fill="#152208"/></svg></div><div><div class="brand-name">FOGLABS</div><div class="brand-sub">PRICE INTELLIGENCE</div></div><div class="edition">RICHARD</div></div>
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="nav">
+      <button class="active" data-view="dashboard" title="Console anomalie" aria-label="Console anomalie"><span class="nav-ico">◈</span><span class="nav-text">Console anomalie</span></button>
+      <button data-view="scanner" title="Analizza inserzione" aria-label="Analizza inserzione"><span class="nav-ico">⌕</span><span class="nav-text">Analizza inserzione</span></button>
+      <button data-view="saved" title="Watchlist locale" aria-label="Watchlist locale"><span class="nav-ico">▣</span><span class="nav-text">Watchlist locale</span></button>
+    </nav>
+    <div class="nav-label" style="margin-top:18px">STRUMENTI</div>
+    <nav class="nav">
+      <button data-view="integrations" title="Integrazioni API & Bot" aria-label="Integrazioni API & Bot"><span class="nav-ico">⛓</span><span class="nav-text">Integrazioni API & Bot</span></button>
+      <button id="open-rules" title="Regole di rilevamento" aria-label="Regole di rilevamento"><span class="nav-ico">◎</span><span class="nav-text">Regole di rilevamento</span></button>
+      <button id="open-settings" title="Impostazioni" aria-label="Impostazioni"><span class="nav-ico">⚙</span><span class="nav-text">Impostazioni</span></button>
+    </nav>
+    <div class="side-spacer"></div>
+    <div class="local-card"><div class="local-title"><span class="local-dot"></span>Live page scanner</div><div class="local-copy">Scanner diretto sempre disponibile. Inserisci SerpApi nella sessione oppure configura un Secret Cloudflare; Telegram e webhook usano Secrets server-side.</div></div>
+    <div class="side-foot">FOGLABS / PRICEPULSE<br>RICHARD EDITION · v3.5.2 MAC GLOW</div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left"><button class="icon-btn mobile-menu" id="menu-toggle" aria-label="Apri menu">☰</button><div class="crumb">FOGLABS <span class="crumb-slash">/</span> <b>PRICEPULSE</b></div></div>
+      <nav class="top-nav" aria-label="Navigazione principale">
+        <button class="active" data-view="dashboard">Dashboard</button>
+        <button data-view="scanner">Scanner</button>
+        <button data-view="saved">Watchlist</button>
+        <button data-view="integrations">API & Bot</button>
+      </nav>
+      <div class="top-actions"><div class="mode-pill" id="engine-status"><span class="led"></span> CONTROLLO MOTORE LIVE…</div><button class="icon-btn" id="settings-shortcut" title="Impostazioni" aria-label="Impostazioni">⚙</button></div>
+    </div>
+
+    <section class="view active" id="view-dashboard">
+      <header class="hero"><div><div class="eyebrow">PRICE ANOMALY & LISTING RISK DETECTOR</div><h1>Benvenuto in PricePulse. <span>✦</span><br><span>Prezzi sotto controllo.</span></h1><p>La console FogLabs Richard Edition mette in evidenza errori di prezzo verificabili e segnali di possibili truffe. Solo dati reali letti dagli store o dai provider che hai collegato.</p></div><div class="hero-right"><div class="edition-tag">FOGLABS <strong>RICHARD EDITION</strong></div><div class="mode-pill">● LIVE DATA · API FACOLTATIVE</div></div></header>
+      <div class="stats">
+        <div class="stat" style="--accent:#f6c96b;--glow:rgba(246,201,107,.14)"><div class="stat-top">Anomalie prezzo <span class="stat-icon">⌁</span></div><div class="stat-num" id="stat-price">—</div><div class="stat-foot">Prezzi oltre la soglia configurata</div></div>
+        <div class="stat" style="--accent:#ff7188;--glow:rgba(255,102,125,.15)"><div class="stat-top">Descrizioni a rischio <span class="stat-icon">⚑</span></div><div class="stat-num" id="stat-scam">—</div><div class="stat-foot">Segnali testuali sospetti</div></div>
+        <div class="stat" style="--accent:#66e8d0;--glow:rgba(89,224,239,.14)"><div class="stat-top">Casi in watchlist <span class="stat-icon">▣</span></div><div class="stat-num" id="stat-saved">—</div><div class="stat-foot">Salvati solo su questo dispositivo</div></div>
+        <div class="stat" style="--accent:#8faaff;--glow:rgba(108,140,255,.15)"><div class="stat-top">Controlli effettuati <span class="stat-icon">◷</span></div><div class="stat-num" id="stat-scans">—</div><div class="stat-foot">Pagine prodotto lette dal web</div></div>
+      </div>
+      <div class="market-board">
+        <section class="panel history-panel">
+          <div class="panel-head history-head">
+            <div><div class="panel-title">Andamento prezzi osservati</div><div class="panel-sub">Storico reale raccolto dalle tue scansioni · nessun dato simulato</div></div>
+            <div class="history-select-wrap"><label for="history-product-select">Prodotto</label><select class="select" id="history-product-select" aria-label="Seleziona prodotto nello storico"><option value="">Nessuna osservazione</option></select></div>
+          </div>
+          <div class="history-chart-wrap" id="price-history-chart" aria-live="polite"><div class="chart-empty"><span class="chart-empty-icon">⌁</span><strong>In attesa delle prime osservazioni</strong><small>Scansiona un prodotto almeno due volte per creare un grafico storico.</small></div></div>
+          <div class="history-foot"><div><span>MINIMO OSSERVATO</span><strong id="history-min">—</strong></div><div><span>MEDIA OSSERVATA</span><strong id="history-avg">—</strong></div><div><span>MASSIMO OSSERVATO</span><strong id="history-max">—</strong></div><div><span>RILEVAZIONI</span><strong id="history-count">0</strong></div></div>
+        </section>
+        <aside class="snapshot-stack">
+          <article class="snapshot-card snapshot-lime"><div class="snapshot-top"><span>SOGLIA ANOMALIA</span><span class="snapshot-glyph">⌁</span></div><strong id="insight-threshold">35%</strong><small>Scostamento minimo sotto il riferimento verificato</small><div class="snapshot-track"><i id="threshold-track"></i></div></article>
+          <article class="snapshot-card"><div class="snapshot-top"><span>ULTIMA SCANSIONE</span><span class="snapshot-glyph">◷</span></div><strong id="insight-last-scan">—</strong><small id="insight-last-scan-sub">Ancora nessuna pagina analizzata</small><div class="snapshot-bottom"><span class="snapshot-dot"></span> DATI LOCALI · LIVE</div></article>
+          <article class="snapshot-card"><div class="snapshot-top"><span>CASI DA VERIFICARE</span><span class="snapshot-glyph">⚑</span></div><strong id="insight-open-cases">0</strong><small id="insight-open-cases-sub">Nessuna anomalia nel feed</small><div class="snapshot-bottom"><span class="snapshot-dot"></span> SOLO RISULTATI REALI</div></article>
+        </aside>
+      </div>
+      <div class="toolbar"><div class="search-wrap"><span class="glass">⌕</span><input id="search" type="search" placeholder="Cerca solo anomalie: prodotto, store, segnale..." autocomplete="off"></div><select class="select" id="store-filter" aria-label="Filtra negozio"><option value="all">Tutti gli store</option><option>Amazon</option><option>eBay</option><option>AliExpress</option><option>Temu</option><option>MediaWorld</option><option>Unieuro</option><option>Altro</option></select><select class="select" id="sort-filter" aria-label="Ordina anomalie"><option value="risk">Rischio più alto</option><option value="discount">Sconto maggiore</option><option value="newest">Più recenti</option></select></div>
+      <div class="category-row" id="category-row"><button class="category-chip active" data-category="all">✦ Tutte</button><button class="category-chip" data-category="Tech">⌁ Tech</button><button class="category-chip" data-category="Gaming">◈ Gaming</button><button class="category-chip" data-category="Smartphone">▣ Smartphone</button><button class="category-chip" data-category="Audio">♫ Audio</button><button class="category-chip" data-category="Casa">⌂ Casa</button><button class="category-chip" data-category="TV">▤ TV</button><button class="category-chip" data-category="Altro">◇ Altro</button></div>
+      <div class="workspace">
+        <section class="panel">
+          <div class="panel-head"><div><div class="panel-title">Feed delle anomalie</div><div class="panel-sub">Solo inserzioni reali che superano i criteri di rischio · Nessun prodotto dimostrativo</div></div><span class="count" id="alert-count">0 CASI</span></div>
+          <div class="tabs"><button class="tab active" data-tab="all">Tutte</button><button class="tab" data-tab="price">Errori prezzo</button><button class="tab" data-tab="scam">Possibili scam</button><button class="tab" data-tab="both">Entrambi</button></div>
+          <div class="alert-list" id="alert-list"></div>
+        </section>
+        <section class="panel analyzer" id="analyzer-panel">
+          <div class="analyzer-top"><div class="analyzer-label">LIVE MARKETPLACE INSPECTOR / 01</div><div class="analyzer-title">Scansiona pagine prodotto reali</div><div class="analyzer-desc">Incolla fino a 5 link. PricePulse prova a leggere i dati pubblici della pagina, confronta offerte dello stesso modello e controlla la descrizione. Non aggira blocchi anti-bot.</div></div>
+          <form class="form" id="scan-form">
+            <div class="field"><label for="live-urls">Link delle inserzioni reali (uno per riga, max 5) *</label><textarea id="live-urls" required maxlength="10000" rows="4" placeholder="https://www.amazon.it/dp/...&#10;https://www.ebay.it/itm/...&#10;https://www.unieuro.it/..."></textarea><span class="hint">Supportati: Amazon.it, eBay.it, AliExpress, Temu, MediaWorld e Unieuro. Per confrontare i prezzi incolla link dello stesso identico modello, idealmente da 3 negozi.</span></div>
+            <div class="form-grid"><div class="field"><label for="live-category">Categoria</label><select id="live-category"><option value="Auto">Rilevamento automatico</option><option>Tech</option><option>Gaming</option><option>Smartphone</option><option>Audio</option><option>Casa</option><option>TV</option><option>Altro</option></select></div><div class="field"><label>Modalità dati</label><input value="LIVE · PAGINA STORE" disabled aria-label="Modalità dati live"></div></div>
+            <div class="form-actions"><button class="btn btn-primary" type="submit" id="scan-live-button">⌕ Estrai dati reali e analizza</button><button class="btn btn-secondary" type="button" id="clear-form">Pulisci</button></div>
+            <div class="hint">Il browser invia i link al piccolo endpoint integrato nel progetto Cloudflare Pages. Non viene inviata alcuna API key. Le pagine non leggibili vengono segnalate come tali, senza inventare prezzo o descrizione.</div>
+          </form>
+          <div id="batch-results" class="batch-results" aria-live="polite"></div>
+          <div class="analysis-result" id="analysis-result" aria-live="polite"></div>
+        </section>
+      </div>
+      <div class="bottom-grid">
+        <section class="panel mini-panel"><div class="mini-title">Cosa controlla PricePulse</div><div class="mini-sub">Regole locali spiegabili, nessuna decisione automatica opaca.</div><div class="rule-list"><div class="rule"><span class="rule-icon">⌁</span> Confronto fra store e storico osservato <strong>Prezzo</strong></div><div class="rule"><span class="rule-icon">⚑</span> Pagamenti fuori piattaforma e ricariche <strong>Truffa</strong></div><div class="rule"><span class="rule-icon">◇</span> Replica, clone e prodotti non originali <strong>Autenticità</strong></div><div class="rule"><span class="rule-icon">◷</span> Urgenza artificiale e pressione all'acquisto <strong>Testo</strong></div></div></section>
+        <section class="panel mini-panel"><div class="mini-title">Il tuo spazio privato</div><div class="mini-sub">I dati estratti vengono salvati solo nel browser su questo dispositivo.</div><div class="rule-list"><div class="rule"><span class="rule-icon">◉</span> Integrazioni API facoltative <strong>Optional</strong></div><div class="rule"><span class="rule-icon">▣</span> Cronologia e watchlist in memoria browser <strong>LocalStorage</strong></div><div class="rule"><span class="rule-icon">↻</span> Nuova analisi solo quando la avvii <strong>Manuale</strong></div><div class="rule"><span class="rule-icon">⌑</span> Lettura URL pubblici supportati <strong>Live</strong></div></div></section>
+      </div>
+      <div class="footer-note"><b>Trasparenza:</b> vengono analizzate solo pagine prodotto reali raggiungibili e leggibili. Alcuni store possono bloccare le richieste automatiche o non esporre prezzo e descrizione: in quel caso non mostriamo dati inventati. Un errore prezzo viene segnalato solo quando esiste uno storico o un confronto fra inserzioni dello stesso modello. I segnali scam sono indicatori, non una certificazione.</div>
+    </section>
+
+    <section class="view" id="view-scanner">
+      <header class="hero"><div><div class="eyebrow">FOGLABS / LIVE PAGE FORENSICS</div><h1>Scansione <span>in tempo reale.</span></h1><p>Incolla i link pubblici delle inserzioni. L’engine integrato estrae dati prodotto autentici dalla pagina e controlla anomalie e segnali di possibile truffa.</p></div></header>
+      <div class="panel" style="max-width:850px"><div class="analyzer-top"><div class="analyzer-label">LIVE URL WORKBENCH</div><div class="analyzer-title">Controlla un prodotto sullo store</div><div class="analyzer-desc">La scansione diretta resta disponibile senza chiavi. Le integrazioni opzionali si configurano nella sezione API & Bot.</div></div><div style="padding:16px 18px" id="scanner-mount"></div></div>
+    </section>
+
+    <section class="view" id="view-saved">
+      <header class="hero"><div><div class="eyebrow">FOGLABS / PRIVATE TRACKER</div><h1>Watchlist <span>locale.</span></h1><p>Le inserzioni salvate sono conservate solo in questo browser. Puoi riaprirle, rimuoverle o esportarle.</p></div><div class="hero-right"><button class="btn btn-secondary" id="export-data">⇩ Esporta JSON</button></div></header>
+      <section class="panel"><div class="panel-head"><div><div class="panel-title">Casi salvati</div><div class="panel-sub">Nessuna sincronizzazione cloud.</div></div><span class="count" id="saved-count">0 SALVATI</span></div><div class="alert-list" id="saved-list"></div></section>
+    </section>
+
+    <section class="view" id="view-integrations">
+      <header class="hero"><div><div class="eyebrow">FOGLABS / CONNECTOR HUB</div><h1>Integrazioni <span>API & Bot.</span></h1><p>Inserisci la tua chiave SerpApi per la sessione corrente oppure usa un Secret server-side. Telegram e webhook restano configurati sul server. Tutti i connettori sono facoltativi.</p></div><div class="hero-right"><div class="edition-tag">SECURE <strong>SERVER SECRETS</strong></div></div></header>
+      <div class="integration-grid">
+        <section class="panel integration-card">
+          <div class="analyzer-label">DATA PROVIDER / 01</div><h3>SerpApi · Google Shopping</h3>
+          <p>Ricerca offerte reali tramite Google Shopping. PricePulse mostra soltanto anomalie confrontabili, non trasforma ogni risultato in un alert.</p>
+          <div class="integration-status offline" id="serpapi-status"><span class="dot"></span> VERIFICA CONFIGURAZIONE…</div>
+          <div class="field" style="margin-top:12px">
+            <label for="serpapi-key">La tua API key SerpApi</label>
+            <div class="secret-entry"><input id="serpapi-key" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" maxlength="250" placeholder="Incolla qui la tua API key…" aria-describedby="serpapi-key-hint"><button class="btn btn-secondary" type="button" id="serpapi-key-toggle">Mostra</button><button class="btn btn-secondary" type="button" id="serpapi-key-clear">Pulisci</button></div>
+            <div class="key-memory-row"><label><input id="serpapi-remember-key" type="checkbox"> Ricorda API su questo browser</label><button class="btn btn-secondary" type="button" id="serpapi-key-save">Salva e ricorda</button></div>
+            <span class="hint" id="serpapi-key-hint">La chiave viene inviata via HTTPS alla funzione Cloudflare e non viene restituita dal server. Se attivi “Ricorda”, viene salvata nel LocalStorage di questo browser e ripristinata alle prossime visite su questo dispositivo. Il LocalStorage non è cifrato: usalo solo su un dispositivo e un profilo browser personali. Per maggiore sicurezza usa il Secret SERPAPI_API_KEY su Cloudflare.</span>
+          </div>
+          <form id="provider-search-form" style="margin-top:14px">
+            <div class="field"><label for="provider-query">Cerca un modello preciso</label><input id="provider-query" type="search" minlength="3" maxlength="160" placeholder="es. Sony WH-1000XM5, RTX 4070, iPhone 15" required></div>
+            <div class="integration-form"><div class="hint" style="align-self:center">Google Shopping · Italia · Italiano</div><button class="btn btn-primary" type="submit" id="provider-search-button">Cerca offerte</button></div>
+          </form>
+          <div id="provider-results" class="provider-results" aria-live="polite"></div>
+          <p class="integration-note">SerpApi è un servizio esterno: la tua chiave deve essere valida e il tuo account deve avere quota disponibile. Per la ricerca API usa Cloudflare Pages (le funzioni server non vengono eseguite da GitHub Pages o aprendo il file HTML direttamente). Le offerte normali non entrano nel feed: qui vengono mostrati solo gli errori prezzo verificabili.</p>
+        </section>
+        <section class="panel integration-card">
+          <div class="analyzer-label">NOTIFICATION BOT / 02</div><h3>Telegram Bot API</h3>
+          <p>Ricevi un messaggio quando una scansione trova un prezzo sotto la soglia impostata. Puoi usare un bot personale creato tramite BotFather.</p>
+          <div class="integration-status offline" id="telegram-integration-status"><span class="dot"></span> VERIFICA CONFIGURAZIONE…</div>
+          <div class="secret-list"><div class="secret-item"><code>TELEGRAM_BOT_TOKEN</code><span>Secret obbligatorio</span></div><div class="secret-item"><code>TELEGRAM_CHAT_ID</code><span>Secret obbligatorio</span></div></div>
+          <div class="toggle-line"><label for="integration-telegram-enabled">Abilita notifiche prezzo</label><input id="integration-telegram-enabled" type="checkbox" style="width:18px;height:18px;accent-color:#68f0bd"></div>
+          <button class="btn btn-secondary" id="integration-telegram-test" type="button">Invia messaggio di test</button>
+          <p class="integration-note">Crea un bot con @BotFather, avvia la chat con /start e configura i due Secrets in Cloudflare Pages → Settings → Variables and Secrets. Non inserire mai il token nel frontend o nel repository.</p>
+        </section>
+        <section class="panel integration-card">
+          <div class="analyzer-label">CUSTOM BOT ADAPTER / 03</div><h3>Webhook JSON personalizzato</h3>
+          <p>Collega un bot o un'automazione che accetta richieste HTTPS POST JSON (ad esempio un endpoint personale o un sistema di automazione compatibile).</p>
+          <div class="integration-status offline" id="webhook-status"><span class="dot"></span> VERIFICA CONFIGURAZIONE…</div>
+          <div class="secret-list"><div class="secret-item"><code>BOT_WEBHOOK_URL</code><span>Secret HTTPS obbligatorio</span></div><div class="secret-item"><code>BOT_WEBHOOK_TOKEN</code><span>Token Bearer opzionale</span></div><div class="secret-item"><code>PRICEPULSE_SIGNING_SECRET</code><span>Firma dati consigliata</span></div></div>
+          <div class="toggle-line"><label for="integration-webhook-enabled">Abilita notifiche webhook</label><input id="integration-webhook-enabled" type="checkbox" style="width:18px;height:18px;accent-color:#68f0bd"></div>
+          <button class="btn btn-secondary" id="integration-webhook-test" type="button">Invia messaggio di test</button>
+          <p class="integration-note">Il bot riceve JSON con source, event, timestamp, text/content e offers. L'endpoint deve accettare HTTPS POST; se configuri un token, PricePulse lo invia come Authorization: Bearer.</p>
+        </section>
+        <section class="panel integration-card">
+          <div class="analyzer-label">SECURITY / 04</div><h3>Gestione credenziali</h3>
+          <p>Puoi usare la chiave SerpApi soltanto nella sessione oppure salvarla esplicitamente su questo browser. Per una protezione superiore, configura una chiave server come Secret Cloudflare.</p>
+          <div class="secret-list"><div class="secret-item"><span>Chiave ricordata su questo browser</span><strong style="color:#f6c96b">Opt-in</strong></div><div class="secret-item"><span>Chiavi incluse nella risposta API</span><strong style="color:#68f0bd">Mai</strong></div><div class="secret-item"><span>Chiave non ricordata</span><strong style="color:#68f0bd">Solo sessione</strong></div><div class="secret-item"><span>Scanner URL diretto</span><strong style="color:#68f0bd">Sempre disponibile</strong></div></div>
+          <button class="btn btn-secondary" id="refresh-integrations" type="button">↻ Aggiorna stato connettori</button>
+          <p class="integration-note">Dopo aver aggiunto o modificato un Secret, salva e avvia un nuovo deploy affinché la Function possa leggerlo.</p>
+        </section>
+      </div>
+      <div class="footer-note" style="margin-top:16px"><b>Nota sui confronti:</b> un prezzo viene classificato come anomalo solo se confrontabile con altre offerte dello stesso prodotto o con lo storico. Il prezzo barrato dichiarato dal negozio/provider da solo non basta a confermare un errore prezzo.</div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modal-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><strong id="modal-title">Impostazioni PricePulse</strong><button class="icon-btn" id="close-modal" aria-label="Chiudi">✕</button></div><div class="modal-body" id="modal-content"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const STORAGE = {alerts:'foglabs_pp_live_alerts_v3',saved:'foglabs_pp_live_saved_v3',settings:'foglabs_pp_live_settings_v3',scans:'foglabs_pp_live_scans_v3',history:'foglabs_pp_live_history_v3',notified:'foglabs_pp_telegram_notified_v1',webhookNotified:'foglabs_pp_webhook_notified_v1',serpapiKey:'foglabs_pp_serpapi_key_v1'};
+const money = (n,currency='EUR') => { if(!currency||currency==='UNK') return `${new Intl.NumberFormat('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0)} · valuta n.d.`; try { return new Intl.NumberFormat('it-IT',{style:'currency',currency: /^[A-Z]{3}$/.test(currency||'')?currency:'EUR'}).format(Number(n)||0); } catch { return `${Number(n)||0} ${currency||''}`.trim(); } };
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean = s => String(s||'').toLocaleLowerCase('it-IT').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const now = () => new Date().toISOString();
+const defaultSettings = {threshold:35,scamThreshold:25,telegramEnabled:false,webhookEnabled:false};
+let settings = {...defaultSettings,...read(STORAGE.settings,defaultSettings)};
+let alerts = read(STORAGE.alerts,[]);
+let saved = read(STORAGE.saved,[]);
+let scanHistory = read(STORAGE.history,[]);
+let notified = read(STORAGE.notified,{});
+let webhookNotified = read(STORAGE.webhookNotified,{});
+let telegramConfigured = false;
+let integrationsState = {};
+let sessionSerpApiKey = String(read(STORAGE.serpapiKey,'')||'').trim();
+let scanCount = Number(localStorage.getItem(STORAGE.scans)||0);
+let currentTab='all',currentCategory='all',activeView='dashboard',lastResult=null,selectedHistoryKey='';
+if(!Array.isArray(alerts)) alerts=[];
+if(!Array.isArray(saved)) saved=[];
+if(!Array.isArray(scanHistory)) scanHistory=[];
+if(!notified || typeof notified!=='object' || Array.isArray(notified)) notified={};
+if(!webhookNotified || typeof webhookNotified!=='object' || Array.isArray(webhookNotified)) webhookNotified={};
+function read(k,fallback){try{const v=localStorage.getItem(k);return v?JSON.parse(v):fallback}catch{return fallback}}
+function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{toast('Memoria locale piena o non disponibile: esporta i dati per conservarli.')}}
+function persist(){write(STORAGE.alerts,alerts);write(STORAGE.saved,saved);write(STORAGE.settings,settings);write(STORAGE.history,scanHistory);write(STORAGE.webhookNotified,webhookNotified);try{localStorage.setItem(STORAGE.scans,String(scanCount))}catch{}}
+const URL_RISK = /^(http:\/\/|https?:\/\/(?:\d{1,3}\.){3}\d{1,3}|https?:\/\/[^/]*\.(?:zip|top|xyz|click|work|country)(?:\/|$))/i;
+const rules = [
+ {w:['pagamento fuori piattaforma','fuori piattaforma','pagare fuori','bonifico diretto','bonifico bancario','solo bonifico','pagamento tramite bonifico','paypal amici e familiari','paypal familiari','pagamento via iban'],label:'Richiesta di pagamento fuori dalla piattaforma',why:'Riduce o elimina le tutele offerte dal marketplace.',score:34,level:'high'},
+ {w:['ricarica','gift card','carta regalo','buono regalo','criptovaluta','crypto','bitcoin'],label:'Metodo di pagamento difficile da recuperare',why:'Ricariche, buoni e crypto possono essere difficili o impossibili da contestare.',score:32,level:'high'},
+ {w:['whatsapp','telegram','scrivimi in privato','contattare in privato','numero privato','spostiamoci su whatsapp','scrivi al mio numero'],label:'Spostamento della trattativa su canali esterni',why:'Può servire a eludere controlli e protezioni della piattaforma.',score:20,level:'medium'},
+ {w:['anticipo','caparra','versa un acconto','bloccare il prodotto con','paga per bloccare','acconto per prenotare'],label:'Richiesta di anticipo',why:'Un pagamento anticipato non protetto aumenta il rischio di perdita.',score:20,level:'medium'},
+ {w:['replica','1:1','clone','imitazione','non originale','falso','fake'],label:'Possibile prodotto non autentico',why:'Il testo dichiara o suggerisce che il prodotto non sia originale.',score:29,level:'high'},
+ {w:['nessun reso','non si accettano resi','senza garanzia','garanzia non disponibile','nessuna garanzia'],label:'Garanzia o reso assenti/non chiari',why:'Condizioni di assistenza e restituzione non sono rassicuranti.',score:13,level:'medium'},
+ {w:['solo oggi','ultimissimi pezzi','ultime ore','offerta irripetibile','solo per pochi minuti','non perdere questa occasione'],label:'Pressione artificiale all’acquisto',why:'Messaggi di urgenza possono spingere a decidere senza verifiche.',score:10,level:'low'},
+ {w:['spedizione dopo pagamento','paga prima della spedizione','nessuna protezione acquisti','corriere ti contatterà per il pagamento','pagamento per sbloccare il pacco'],label:'Condizioni di consegna o protezione poco tutelanti',why:'Il venditore subordina la spedizione a un pagamento non protetto.',score:21,level:'high'}
+];
+function inspectDescription(description,url=''){
+ const t=clean(description), found=[];let score=0;
+ for(const r of rules){const matches=r.w.filter(w=>t.includes(clean(w)));if(matches.length){found.push({...r,matches});score+=r.score}}
+ if(url){try{const u=new URL(url);if(u.protocol!=='https:'){found.push({label:'Collegamento non cifrato (HTTP)',why:'Il collegamento non usa HTTPS. Non prova una truffa, ma richiede cautela.',score:12,level:'medium'});score+=12}if(URL_RISK.test(url)){found.push({label:'Dominio o formato del link da verificare',why:'L’indirizzo presenta una caratteristica spesso associata a link ingannevoli.',score:18,level:'high'});score+=18}}catch{found.push({label:'Link non valido o incompleto',why:'Controlla manualmente l’indirizzo prima di aprirlo.',score:7,level:'low'});score+=7}}
+ return {findings:found,score:Math.min(100,score)};
+}
+function priceScore(price,reference){if(!(price>0&&reference>0))return {discount:0,score:0,level:'none'};const d=(reference-price)/reference*100;let score=0,level='none';if(d>=85){score=65;level='critical'}else if(d>=70){score=50;level='critical'}else if(d>=55){score=38;level='high'}else if(d>=settings.threshold){score=26;level='medium'}else if(d>=settings.threshold-8){score=10;level='low'}return {discount:d,score,level}}
+function inspect(item){const hasReference=Number(item.reference)>0;const p=priceScore(Number(item.price),hasReference?Number(item.reference):0);const s=inspectDescription(`${item.title||''}\n${item.description||''}`,item.url);const priceFlag=hasReference&&p.discount>=settings.threshold;const scamFlag=s.score>=settings.scamThreshold;const total=Math.min(100,p.score+s.score);return {...item,discount:p.discount,priceLevel:p.level,findings:s.findings,scamScore:s.score,riskScore:total,isPriceAnomaly:priceFlag,isScam:scamFlag,isAnomaly:priceFlag||scamFlag}}
+function isAnomaly(item,opts=settings){const hasReference=Number(item.reference)>0;const disc=hasReference?(Number(item.reference)-Number(item.price))/Number(item.reference)*100:0;const txt=inspectDescription(item.description,item.url).score;return (hasReference&&disc>=opts.threshold)||txt>=opts.scamThreshold}
+function riskLabel(score){if(score>=70)return ['CRITICO','#ff667d'];if(score>=45)return ['ALTO','#ff8798'];if(score>=25)return ['MEDIO','#f6c96b'];return ['BASSO','#68f0bd']}
+function iconFor(cat){return ({Tech:'⌁',Gaming:'◈',Smartphone:'▣',Audio:'♫',Casa:'⌂',TV:'▤',Altro:'◇'})[cat]||'◇'}
+function classify(x){if(x.isPriceAnomaly&&x.isScam)return 'both';if(x.isPriceAnomaly)return 'price';return 'scam'}
+function render(){renderStats();renderAlerts();renderSaved();renderPriceHistory()}
+function renderStats(){const price=alerts.filter(x=>inspect(x).isPriceAnomaly).length,scam=alerts.filter(x=>inspect(x).isScam).length;$('#stat-price').textContent=price;$('#stat-scam').textContent=scam;$('#stat-saved').textContent=saved.length;$('#stat-scans').textContent=scanCount}
+function renderPriceHistory(){
+ const select=$('#history-product-select'),root=$('#price-history-chart');if(!select||!root)return;
+ const groups=new Map();
+ for(const row of scanHistory){if(!row||!row.key||!(Number(row.price)>0))continue;const key=`${String(row.key)}::${String(row.currency||'UNK')}`;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row)}
+ const choices=[...groups.entries()].map(([key,rows])=>({key,rows:rows.sort((a,b)=>new Date(a.date)-new Date(b.date)),last:Math.max(...rows.map(r=>new Date(r.date).getTime()||0))})).sort((a,b)=>b.last-a.last);
+ select.innerHTML=choices.length?choices.map(c=>`<option value="${esc(c.key)}">${esc(c.rows[c.rows.length-1]?.title||'Prodotto osservato').slice(0,68)}</option>`).join(''):'<option value="">Nessuna osservazione</option>';
+ if(!choices.some(c=>c.key===selectedHistoryKey))selectedHistoryKey=choices[0]?.key||'';
+ select.value=selectedHistoryKey;
+ const active=choices.find(c=>c.key===selectedHistoryKey),rows=active?.rows||[];
+ const set=(id,value)=>{const el=$(id);if(el)el.textContent=value};
+ const priceLabel=n=>money(n,rows[0]?.currency||'EUR');
+ const latest=scanHistory.reduce((best,row)=>!best||new Date(row.date)>new Date(best.date)?row:best,null);
+ set('#insight-threshold',`${Number(settings.threshold)||35}%`);
+ const track=$('#threshold-track');if(track)track.style.width=`${Math.max(0,Math.min(100,Number(settings.threshold)||35))}%`;
+ set('#insight-last-scan',latest?.date?new Date(latest.date).toLocaleDateString('it-IT',{day:'2-digit',month:'short',year:'numeric'}):'—');
+ set('#insight-last-scan-sub',latest?`${latest.store||'Marketplace'} · ${latest.title||'Prodotto letto'}`:'Ancora nessuna pagina analizzata');
+ const openCases=alerts.filter(a=>inspect(a).isAnomaly).length;set('#insight-open-cases',String(openCases));set('#insight-open-cases-sub',openCases?`${alerts.filter(a=>inspect(a).isPriceAnomaly).length} anomalie prezzo · ${alerts.filter(a=>inspect(a).isScam).length} descrizioni sospette`:'Nessuna anomalia nel feed');
+ if(!rows.length){root.innerHTML='<div class="chart-empty"><span class="chart-empty-icon">⌁</span><strong>In attesa delle prime osservazioni</strong><small>Scansiona un prodotto reale almeno due volte per creare un grafico storico.</small></div>';['#history-min','#history-avg','#history-max'].forEach(id=>set(id,'—'));set('#history-count','0');return}
+ const values=rows.map(r=>Number(r.price)).filter(n=>Number.isFinite(n)&&n>0),min=Math.min(...values),max=Math.max(...values),avg=values.reduce((a,b)=>a+b,0)/values.length;
+ set('#history-min',priceLabel(min));set('#history-avg',priceLabel(avg));set('#history-max',priceLabel(max));set('#history-count',String(values.length));
+ if(values.length<2){root.innerHTML=`<div class="chart-empty"><span class="chart-empty-icon">◷</span><strong>Una sola osservazione registrata</strong><small>${esc(rows[0].title||'Prodotto')} · ${priceLabel(values[0])}. Una seconda scansione reale creerà la linea di andamento.</small></div>`;return}
+ const W=820,H=250,L=70,R=790,T=22,B=192,range=(max-min)||Math.max(1,max*.04),pad=range*.16,lo=Math.max(0,min-pad),hi=max+pad;
+ const pts=rows.map((r,i)=>({x:L+(W-L-R)*(i/(rows.length-1)),y:B-(B-T)*((Number(r.price)-lo)/(hi-lo)),price:Number(r.price),date:new Date(r.date)}));
+ const line=pts.map((p,i)=>`${i?'L':'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '),area=`${line} L${pts[pts.length-1].x.toFixed(1)},${B} L${pts[0].x.toFixed(1)},${B} Z`;
+ const grid=[0,1,2,3].map(i=>{const y=T+(B-T)*i/3,val=hi-(hi-lo)*i/3;return `<line x1="${L}" y1="${y}" x2="${W-R+L}" y2="${y}" class="chart-grid"/><text x="8" y="${y+4}" class="chart-axis">${esc(priceLabel(val))}</text>`}).join('');
+ const ticks=[0,Math.floor((pts.length-1)/2),pts.length-1].filter((v,i,a)=>a.indexOf(v)===i).map(i=>`<text x="${pts[i].x}" y="${B+29}" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}" class="chart-axis">${esc(pts[i].date.toLocaleDateString('it-IT',{day:'2-digit',month:'short'}))}</text>`).join('');
+ const circles=pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4.2" class="chart-point"><title>${esc(priceLabel(p.price))} · ${esc(p.date.toLocaleString('it-IT'))}</title></circle>`).join('');
+ root.innerHTML=`<svg class="price-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Storico prezzi osservati per ${esc(rows[rows.length-1].title||'prodotto')}"><defs><linearGradient id="priceArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c9ff45" stop-opacity=".25"/><stop offset="1" stop-color="#c9ff45" stop-opacity="0"/></linearGradient><filter id="priceGlow"><feGaussianBlur stdDeviation="3.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${grid}<path d="${area}" fill="url(#priceArea)"/><path d="${line}" class="chart-line" filter="url(#priceGlow)"/>${circles}${ticks}</svg>`;
+}
+function filtered(){const q=clean($('#search').value),store=$('#store-filter').value,sort=$('#sort-filter').value;let list=alerts.map(inspect).filter(x=>x.isAnomaly);if(currentTab==='price')list=list.filter(x=>x.isPriceAnomaly);if(currentTab==='scam')list=list.filter(x=>x.isScam);if(currentTab==='both')list=list.filter(x=>x.isPriceAnomaly&&x.isScam);if(currentCategory!=='all')list=list.filter(x=>x.category===currentCategory);if(store!=='all')list=list.filter(x=>x.store===store);if(q)list=list.filter(x=>clean([x.title,x.store,x.description,x.category,...x.findings.map(f=>f.label)].join(' ')).includes(q));if(sort==='risk')list.sort((a,b)=>b.riskScore-a.riskScore);if(sort==='discount')list.sort((a,b)=>b.discount-a.discount);if(sort==='newest')list.sort((a,b)=>new Date(b.date)-new Date(a.date));return list}
+function card(x,showRemove=false){const type=classify(x),[rl,rc]=riskLabel(x.riskScore),scamText=x.isScam?`Rischio testo ${x.scamScore}/100`:'Testo senza segnali forti';return `<article class="alert-card" data-id="${esc(x.id)}"><div class="product-icon">${iconFor(x.category)}</div><div class="alert-main"><div class="alert-name" title="${esc(x.title)}">${esc(x.title)}</div><div class="alert-meta"><span><i class="store-dot"></i> ${esc(x.store)}</span><span>·</span><span>${esc(x.category)}</span>${x.real?'<span>·</span><span style="color:#68f0bd">LIVE DATA</span>':''}</div><div class="alert-tags">${x.isPriceAnomaly?'<span class="tag tag-price">PREZZO ANOMALO</span>':''}${x.isScam?'<span class="tag tag-scam">POSSIBILE SCAM</span>':''}${x.isPriceAnomaly&&x.isScam?'<span class="tag tag-both">DOPPIO ALERT</span>':''}</div></div><div class="price-side"><div class="current-price">${money(x.price,x.currency||'EUR')}</div><div class="ref-price">${x.reference?'Rif. '+money(x.reference,x.currency||'UNK'):'Rif. n.d.'}</div>${x.reference?`<div class="discount">-${Math.max(0,x.discount).toFixed(0)}%</div>`:''}<div class="risk-line"><i class="risk-dot" style="--risk:${rc}"></i>${rl}</div></div><div class="card-actions"><button class="btn btn-secondary btn-small" data-action="detail" data-id="${esc(x.id)}">Dettagli</button>${showRemove?`<button class="btn btn-danger btn-small" data-action="unsave" data-id="${esc(x.id)}">Rimuovi</button>`:`<button class="btn btn-secondary btn-small" data-action="save" data-id="${esc(x.id)}">＋ Watchlist</button>`}${x.url?`<a class="btn btn-secondary btn-small" data-action="open-link" data-risk="${x.riskScore}" data-flagged="1" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener noreferrer">Verifica link ↗</a>`:''}</div></article>`}
+function renderAlerts(){const list=filtered();$('#alert-count').textContent=`${list.length} CASI`;$('#alert-list').innerHTML=list.length?list.map(x=>card(x)).join(''):`<div class="empty"><div class="empty-ico">⌁</div><strong>Nessuna anomalia reale rilevata</strong><span>Il feed è vuoto finché non analizzi link di inserzioni reali che presentano segnali di rischio. Nessun prodotto dimostrativo viene precaricato.</span></div>`}
+function renderSaved(){const list=saved.map(id=>alerts.find(x=>x.id===id)).filter(Boolean).map(inspect);$('#saved-count').textContent=`${list.length} SALVATI`;$('#saved-list').innerHTML=list.length?list.map(x=>card(x,true)).join(''):`<div class="empty"><div class="empty-ico">▣</div><strong>Watchlist vuota</strong><span>Salva un caso reale dal feed delle anomalie per ritrovarlo qui.</span></div>`}
+function safeUrl(u){try{const x=new URL(u);return ['http:','https:'].includes(x.protocol)?x.href:'#'}catch{return '#'}}
+function showResult(x){
+ lastResult=x;const [label,color]=riskLabel(x.riskScore);const items=[];
+ if(x.isPriceAnomaly)items.push(`<div class="finding"><i>●</i><span><b>Possibile anomalia prezzo: ${x.discount.toFixed(1)}%</b> rispetto al riferimento osservato (${money(x.reference,x.currency||'EUR')}). Fonte del confronto: ${esc(x.referenceSource||'storico locale / altri store')}. È un outlier da verificare, non la prova di un errore intenzionale.</span></div>`);
+ else if(Number(x.reference)>0)items.push(`<div class="finding ok-finding"><i>✓</i><span>Prezzo confrontato con ${esc(x.referenceSource||'un riferimento osservato')}: lo scostamento non supera la soglia configurata (${settings.threshold}%).</span></div>`);
+ else items.push(`<div class="finding"><i>◷</i><span><b>Confronto prezzo non ancora disponibile.</b> Il prezzo è stato letto dalla pagina reale, ma manca uno storico o un numero sufficiente di offerte dello stesso modello. Non viene inventato un prezzo di riferimento.</span></div>`);
+ if(x.findings.length){for(const f of x.findings)items.push(`<div class="finding"><i>⚑</i><span><b>${esc(f.label)}</b><br>${esc(f.why)}</span></div>`)}else if(x.description&&x.description.trim())items.push(`<div class="finding ok-finding"><i>✓</i><span>Nessuna delle frasi di rischio configurate è stata rilevata nel testo leggibile della pagina. Questo non garantisce che l'inserzione sia sicura.</span></div>`);else items.push(`<div class="finding"><i>!</i><span><b>Descrizione non disponibile nel formato pubblico</b><br>Il controllo testuale è incompleto: apri la pagina dello store e verifica personalmente descrizione, venditore, resi e pagamenti.</span></div>`);
+ if(x.seller)items.push(`<div class="finding"><i>◎</i><span><b>Venditore indicato dalla pagina:</b> ${esc(x.seller)}. Il nome non è una verifica indipendente dell'identità.</span></div>`);else items.push(`<div class="finding"><i>!</i><span><b>Venditore non esposto nei dati pubblici letti.</b> PricePulse non può confermarne l’identità: controllala direttamente sullo store.</span></div>`);
+ if(x.availability)items.push(`<div class="finding"><i>▣</i><span><b>Disponibilità:</b> ${esc(x.availability)}</span></div>`);
+ const flagged=x.isAnomaly;const el=$('#analysis-result');
+ el.innerHTML=`<div class="result-head"><div class="score-ring" style="--score-color:${color}">${x.riskScore}</div><div class="result-heading"><strong>${flagged?'Indicatori di rischio rilevati':'Pagina letta · nessun alert sui criteri disponibili'}</strong><span>LIVE DATA · ${label} · ${x.isPriceAnomaly?'Anomalia prezzo':''}${x.isPriceAnomaly&&x.isScam?' + ':''}${x.isScam?'segnali scam':''}</span></div><span class="tag ${x.isScam?'tag-scam':x.isPriceAnomaly?'tag-price':'tag-neutral'}">${flagged?'DA VERIFICARE':'LETTURA COMPLETATA'}</span></div><div class="result-body"><div class="result-section">RISULTATI E MOTIVAZIONI</div><div class="finding"><i>↗</i><span><b>${esc(x.title)}</b><br>${money(x.price,x.currency||'EUR')} · ${esc(x.store)} · acquisito ${new Date(x.date).toLocaleString('it-IT')}</span></div>${items.join('')}<div class="disclaimer">Dati estratti dalla pagina pubblica al momento della scansione. Il punteggio è euristico e non è una probabilità di truffa. Nessun sistema può garantire di bloccare tutti gli scam.</div>${flagged?`<div style="display:flex;gap:7px;margin-top:12px"><button class="btn btn-primary btn-small" id="save-last">＋ Salva caso</button><button class="btn btn-secondary btn-small" id="copy-last">Copia rapporto</button></div>`:''}</div>`;
+ el.classList.add('show');$('#save-last')?.addEventListener('click',()=>saveItem(x));$('#copy-last')?.addEventListener('click',()=>copyReport(x));
+ if(flagged){const existing=alerts.findIndex(a=>a.id===x.id);if(existing>=0)alerts.splice(existing,1);alerts.unshift(x);persist();render();toast('Anomalia reale aggiunta al feed')}
+}
+function copyReport(x){const t=`FOGLABS PRICEPULSE RICHARD EDITION\n${x.title}\nPrezzo live: ${money(x.price,x.currency||'EUR')}\nRiferimento: ${x.reference?money(x.reference,x.currency||'EUR'):'non disponibile'}\nFonte riferimento: ${x.referenceSource||'nessuna'}\nIndice euristico: ${x.riskScore}/100\nVenditore indicato: ${x.seller||'non esposto'}\n${x.findings.map(f=>'- '+f.label+': '+f.why).join('\n')}\nNota: indicatori, non prova definitiva di truffa.`;navigator.clipboard?.writeText(t).then(()=>toast('Rapporto copiato')).catch(()=>toast('Copia non disponibile in questo browser'))}
+function saveItem(x){if(!saved.includes(x.id)){saved.push(x.id);persist();render();toast('Caso salvato nella watchlist')}else toast('Caso già presente nella watchlist')}
+function productKey(p){const sku=clean(p.sku||'').replace(/[^a-z0-9]/g,'');if(sku.length>=4)return `sku:${sku}`;const title=clean(`${p.brand||''} ${p.title||''}`).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2&&!['nuovo','nuova','originale','official','store','spedizione','gratis','con','per','the','with','from','versione','black','white'].includes(w)).sort();return `title:${title.slice(0,18).join('-')}`}
+function median(values){const sorted=values.filter(n=>Number.isFinite(n)&&n>0).sort((a,b)=>a-b);if(!sorted.length)return 0;const mid=Math.floor(sorted.length/2);return sorted.length%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2}
+// Build a market reference from the median price per distinct store. Using the
+// full peer group avoids falsely flagging two similar offers just because one
+// third store has an unusually high price.
+function marketReference(offers,minStores=2){
+ const perStore=new Map();
+ for(const offer of offers||[]){
+  const store=clean(offer?.store||offer?.source||'');
+  const price=Number(offer?.price);
+  if(!store||!Number.isFinite(price)||price<=0)continue;
+  if(!perStore.has(store))perStore.set(store,[]);
+  perStore.get(store).push(price);
+ }
+ const storePrices=[...perStore.values()].map(median).filter(n=>n>0);
+ if(storePrices.length<minStores)return null;
+ return {price:median(storePrices),storeCount:storePrices.length};
+}
+function guessCategory(title){const t=clean(title);if(/iphone|samsung|pixel|xiaomi|smartphone|galaxy/.test(t))return 'Smartphone';if(/playstation|xbox|nintendo|console|gaming|geforce|rtx/.test(t))return 'Gaming';if(/cuffie|headphone|speaker|audio|soundbar|airpods/.test(t))return 'Audio';if(/tv|oled|qled|televisore/.test(t))return 'TV';if(/aspirapolvere|frigo|lavatrice|robot|cucina|caffe|caff/.test(t))return 'Casa';return 'Tech'}
+function makeId(url){let h=2166136261;for(let i=0;i<url.length;i++){h^=url.charCodeAt(i);h=Math.imul(h,16777619)}return 'live-'+(h>>>0).toString(36)}
+function formatBatchResult(result){if(!result.ok)return `<div class="finding"><i>!</i><span><b>${esc(result.inputUrl)}</b><br>${esc(result.message||'Pagina non leggibile')}</span><span class="tag tag-scam">NON LETTO</span></div>`;const p=result.product;return `<div class="finding ok-finding"><i>✓</i><span><b>${esc(p.title)}</b><br>${money(p.price,p.currency||'UNK')} · ${esc(result.store)}${p.seller?' · Venditore: '+esc(p.seller):''}${p.shippingCost!=null?' · Spedizione: '+money(p.shippingCost,p.currency||'UNK'):''}${p.rating?' · ★ '+esc(p.rating)+(p.reviewCount?' ('+esc(p.reviewCount)+')':''):''}<br><small>${esc(result.finalUrl||result.inputUrl)}</small></span><span class="tag tag-neutral">LIVE</span></div>`}
+async function runLiveScan(){
+ const raw=$('#live-urls').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const urls=[...new Set(raw)];
+ if(!urls.length){toast('Incolla almeno un link di un prodotto reale');return}if(urls.length>5){toast('Puoi analizzare al massimo 5 link per scansione');return}
+ for(const value of urls){try{const u=new URL(value);if(u.protocol!=='https:')throw 0}catch{toast('Uno o più link non sono URL HTTPS validi');return}}
+ const btn=$('#scan-live-button');btn.disabled=true;btn.textContent='⟳ Lettura pagine live…';$('#batch-results').innerHTML='<div class="empty"><strong>Sto leggendo le pagine pubbliche…</strong><span>Ogni store può impiegare qualche secondo o rifiutare la richiesta automatica.</span></div>';
+ try{
+  const response=await fetch('/api/inspect',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({urls})});
+  const payload=await response.json().catch(()=>({ok:false,message:'Il server non ha restituito JSON.'}));
+  if(!response.ok||!payload.ok)throw new Error(payload.message||`Endpoint non disponibile (HTTP ${response.status}). Pubblica il progetto su Cloudflare Pages includendo la cartella functions.`);
+  const results=payload.results||[];$('#batch-results').innerHTML=results.map(formatBatchResult).join('');
+  const live=results.filter(r=>r.ok&&r.product&&r.product.price>0);if(!live.length){toast('Nessuna pagina ha esposto dati prodotto leggibili');return}
+  // Use only real peer prices with the same identifier, same currency and at least two other listings.
+  const peerGroups=new Map();for(const r of live){const p=r.product;const key=productKey(p)+'|'+(p.currency||'');if(!peerGroups.has(key))peerGroups.set(key,[]);peerGroups.get(key).push(r)}
+  const newCases=[];const analyzed=[];const historyBefore=[...scanHistory];
+  for(const r of live){const p=r.product;const key=productKey(p);const group=peerGroups.get(key+'|'+(p.currency||''))||[];let reference=0,referenceSource='';
+   if(/^[A-Z]{3}$/.test(p.currency||'')){const benchmark=marketReference(group.filter(other=>other.product.currency===p.currency).map(other=>({store:other.store,price:other.product.price})),3);if(benchmark){reference=benchmark.price;referenceSource=`mediana di ${benchmark.storeCount} store distinti con lo stesso identificatore`}}
+   if(!reference && /^[A-Z]{3}$/.test(p.currency||'')){const previous=historyBefore.filter(h=>h.key===key&&h.currency===p.currency&&h.price>0&&Date.now()-new Date(h.date).getTime()<=30*86400000).sort((a,b)=>new Date(b.date)-new Date(a.date))[0];if(previous){reference=previous.price;referenceSource=`ultimo prezzo osservato il ${new Date(previous.date).toLocaleDateString('it-IT')} su ${previous.store}`}}
+   const category=$('#live-category').value==='Auto'?guessCategory(p.title):$('#live-category').value;const fetchedAt=r.fetchedAt||now();const product={id:makeId(r.finalUrl||r.inputUrl),title:p.title,historyKey:key,price:p.price,reference,referenceSource,currency:p.currency||'UNK',description:p.description||'',url:r.finalUrl||r.inputUrl,store:r.store,category,date:fetchedAt,fetchedAt,scanProof:r.notificationProof||'',seller:p.seller||'',availability:p.availability||'',rating:p.rating||null,reviewCount:p.reviewCount||null,sku:p.sku||'',image:p.image||'',real:true,demo:false};
+   const x=inspect(product);analyzed.push(x);if(x.isAnomaly)newCases.push(x);
+   scanHistory.push({key,currency:p.currency||'UNK',title:p.title,price:p.price,url:product.url,store:r.store,date:product.date});
+  }
+  scanHistory=scanHistory.slice(-1000);scanCount+=live.length;
+  // Refresh previously detected cases for the same product URL; retain only current alerts.
+  const scannedIds=new Set(analyzed.map(x=>x.id));alerts=alerts.filter(a=>!scannedIds.has(a.id));for(const x of newCases)alerts.unshift(x);
+  persist();render();
+  const first=newCases[0]||analyzed[0];showResult(first);
+  // Telegram alerts are sent only for price anomalies, never scam-only text flags.
+  sendTelegramPriceAlerts(newCases.filter(x=>x.isPriceAnomaly));
+  sendWebhookPriceAlerts(newCases.filter(x=>x.isPriceAnomaly));
+  renderStats();
+  toast(`${live.length} pagine lette · ${newCases.length} casi con indicatori`);
+ }catch(error){$('#batch-results').innerHTML=`<div class="finding"><i>!</i><span><b>Motore live non disponibile</b><br>${esc(error.message||'Errore temporaneo')}</span></div>`;toast('Scansione non completata')}
+ finally{btn.disabled=false;btn.textContent='⌕ Estrai dati reali e analizza'}
+}
+$('#scan-form').addEventListener('submit',e=>{e.preventDefault();runLiveScan()});$('#clear-form').addEventListener('click',()=>{$('#live-urls').value='';$('#batch-results').innerHTML='';$('#analysis-result').classList.remove('show');toast('Campi puliti')});
+function checkLiveEngine(){const el=$('#engine-status');fetch('/api/inspect',{headers:{'Accept':'application/json'},cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(x=>{if(x.ok){el.innerHTML='<span class="led"></span> LIVE ENGINE ONLINE'}}).catch(()=>{el.innerHTML='<span class="led" style="background:var(--yellow);box-shadow:0 0 10px var(--yellow)"></span> DEPLOY CLOUDFLARE PAGES'});}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2600)}
+function showModal(title,html){$('#modal-title').textContent=title;$('#modal-content').innerHTML=html;$('#modal-backdrop').classList.add('show')}
+function closeModal(){$('#modal-backdrop').classList.remove('show')}
+$('#close-modal').addEventListener('click',closeModal);$('#modal-backdrop').addEventListener('click',e=>{if(e.target.id==='modal-backdrop')closeModal()});
+function openSettings(){
+ showModal('Impostazioni PricePulse',`<p>Personalizza le soglie e attiva le notifiche. Le integrazioni API & Bot si configurano nella sezione dedicata; tutte le credenziali restano nei Secrets Cloudflare.</p><button class="btn btn-secondary btn-small" id="go-integrations" type="button">Apri hub Integrazioni API & Bot ↗</button>
+ <div class="setting-row"><div><label>Soglia anomalia prezzo</label><small>Avvisa quando il prezzo è almeno questa percentuale sotto il riferimento osservato.</small></div><div><input id="threshold-setting" type="range" min="20" max="80" step="5" value="${settings.threshold}"><b id="threshold-value">${settings.threshold}%</b></div></div>
+ <div class="setting-row"><div><label>Soglia descrizione sospetta</label><small>Indicatore minimo per segnare il testo come sospetto.</small></div><div><input id="scam-setting" type="range" min="20" max="70" step="5" value="${settings.scamThreshold}"><b id="scam-value">${settings.scamThreshold}</b></div></div>
+ <div class="setting-row"><div><label>Cronologia prezzi osservati</label><small>Usata come riferimento quando scansioni di nuovo lo stesso modello.</small></div><b>${scanHistory.length} rilevazioni</b></div>
+ <div class="setting-row"><div><label>Avvisi Telegram</label><small>Invia un messaggio quando una nuova scansione rileva un prezzo sotto la soglia configurata.</small></div><label style="display:flex;align-items:center;gap:8px;font-size:12px"><input id="telegram-enabled" type="checkbox" ${settings.telegramEnabled?'checked':''} style="width:18px;height:18px"> Attivi</label></div>
+ <div class="panel" style="padding:13px;margin:12px 0;background:rgba(20,37,48,.45)"><div style="font-size:11px;font-weight:800;letter-spacing:.08em;margin-bottom:7px">STATO CONNESSIONE TELEGRAM</div><div id="telegram-status" style="font-size:12px;color:var(--muted)">Verifica configurazione…</div><button class="btn btn-secondary btn-small" id="telegram-test" style="margin-top:10px">Invia messaggio di test</button><div class="hint" style="margin-top:10px">Setup una tantum: crea un bot con @BotFather, apri la chat con il nuovo bot e invia <b>/start</b>. Recupera il tuo ID numerico con il bot Telegram @userinfobot e aggiungi su Cloudflare Pages, in Settings → Variables and Secrets, questi due valori come <b>Secrets</b>: <code>TELEGRAM_BOT_TOKEN</code> e <code>TELEGRAM_CHAT_ID</code>. Poi effettua un nuovo deploy. Non incollare il token in questa pagina e non pubblicarlo su GitHub.</div></div>
+ <div class="setting-row"><div><label>Notifiche webhook bot</label><small>Invia gli stessi alert a un endpoint JSON configurato sul server.</small></div><label style="display:flex;align-items:center;gap:8px;font-size:12px"><input id="webhook-enabled" type="checkbox" ${settings.webhookEnabled?'checked':''} style="width:18px;height:18px"> Attive</label></div>
+ <div class="setting-row"><div><label>Cancella tutti i dati locali</label><small>Rimuove casi aggiunti, watchlist, storico e registro anti-duplicati.</small></div><button class="btn btn-danger btn-small" id="delete-data">Cancella</button></div>
+ <p style="margin-top:15px">Il bot invia solo dopo una scansione manuale completata nel browser. Non esegue scansioni in background quando il sito è chiuso.</p>`);
+ $('#threshold-setting').addEventListener('input',e=>$('#threshold-value').textContent=e.target.value+'%');
+ $('#scam-setting').addEventListener('input',e=>$('#scam-value').textContent=e.target.value);
+ $('#threshold-setting').addEventListener('change',e=>{settings.threshold=Number(e.target.value);persist();refreshAll()});
+ $('#scam-setting').addEventListener('change',e=>{settings.scamThreshold=Number(e.target.value);persist();refreshAll()});
+ $('#telegram-enabled').addEventListener('change',e=>{settings.telegramEnabled=e.target.checked;persist();const toggle=$('#integration-telegram-enabled');if(toggle)toggle.checked=settings.telegramEnabled;toast(settings.telegramEnabled?'Avvisi Telegram attivati':'Avvisi Telegram disattivati')});
+ $('#webhook-enabled').addEventListener('change',e=>{settings.webhookEnabled=e.target.checked;persist();const toggle=$('#integration-webhook-enabled');if(toggle)toggle.checked=settings.webhookEnabled;toast(settings.webhookEnabled?'Webhook bot attivato':'Webhook bot disattivato')});
+ $('#go-integrations').addEventListener('click',()=>{closeModal();switchView('integrations')});
+ $('#telegram-test').addEventListener('click',sendTelegramTest);
+ $('#delete-data').addEventListener('click',()=>{alerts=[];saved=[];scanHistory=[];notified={};webhookNotified={};scanCount=0;persist();write(STORAGE.notified,notified);write(STORAGE.webhookNotified,webhookNotified);render();closeModal();toast('Dati locali cancellati')});
+ checkTelegramStatus();
+}
+async function checkTelegramStatus(){
+ const el=$('#telegram-status');if(!el)return;
+ try{const response=await fetch('/api/telegram/status',{headers:{'Accept':'application/json'},cache:'no-store'});const data=await response.json();telegramConfigured=response.ok&&data.configured===true;const current=$('#telegram-status');if(current)current.innerHTML=telegramConfigured?'<span style="color:#68f0bd;font-weight:700">● BOT CONFIGURATO</span><br>Il server è pronto a inviare notifiche.':'<span style="color:#f6c96b;font-weight:700">● CONFIGURAZIONE INCOMPLETA</span><br>Inserisci i due Secrets Cloudflare indicati qui sopra.';}
+ catch{telegramConfigured=false;const current=$('#telegram-status');if(current)current.innerHTML='<span style="color:#f6c96b">Endpoint non raggiungibile: pubblica il progetto su Cloudflare Pages.</span>'}
+}
+async function sendTelegramTest(){
+ const button=$('#telegram-test');if(!button)return;button.disabled=true;const original=button.textContent;button.textContent='Invio…';
+ try{const response=await fetch('/api/telegram/test',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw new Error(data.message||'Test Telegram non riuscito');toast('Messaggio di test inviato su Telegram');}
+ catch(error){toast(error.message||'Telegram non configurato');}
+ finally{button.disabled=false;button.textContent=original;checkTelegramStatus();}
+}
+async function sendTelegramPriceAlerts(items){
+ if(!settings.telegramEnabled)return;
+ const pending=[];const keys=[];
+ for(const x of items){
+  if(!x.isPriceAnomaly||!(Number(x.price)>0&&Number(x.reference)>Number(x.price)))continue;
+  const key=`${makeId(x.url||x.id)}|${Number(x.price).toFixed(2)}|${Number(x.reference).toFixed(2)}`;
+  if(notified[key])continue;
+  pending.push({title:x.title,price:x.price,reference:x.reference,currency:x.currency||'EUR',store:x.store,seller:x.seller,url:x.url,riskScore:x.riskScore,fetchedAt:x.fetchedAt||x.date,proof:x.scanProof||''});keys.push(key);
+ }
+ if(!pending.length)return;
+ try{
+  const response=await fetch('/api/telegram/notify',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({offers:pending,minDiscount:settings.threshold})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.ok)throw new Error(data.message||`Invio Telegram non riuscito (HTTP ${response.status})`);
+  if(data.sent){for(const key of keys)notified[key]=Date.now();const entries=Object.entries(notified).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,500);notified=Object.fromEntries(entries);write(STORAGE.notified,notified);toast(`Telegram: ${data.count} avviso/i prezzo inviato/i`);}
+ }catch(error){toast(`Avviso Telegram non inviato: ${error.message||'errore di connessione'}`)}
+}
+function refreshAll(){render();if(lastResult)showResult(inspect(lastResult))}
+function openRules(){showModal('Regole di rilevamento',`<p><b>PricePulse usa dati estratti dalle pagine pubbliche:</b> confronta il prezzo con altri annunci dello stesso identificatore o con lo storico salvato e cerca indicatori linguistici nella descrizione. I pesi servono a ordinare i casi, non sono probabilità statistiche.</p>${rules.map(r=>`<div class="setting-row"><div><label>${esc(r.label)}</label><small>${esc(r.why)}</small></div><span class="tag ${r.level==='high'?'tag-scam':r.level==='medium'?'tag-price':'tag-neutral'}">+${r.score}</span></div>`).join('')}<p>Verifica sempre venditore, recensioni, condizioni di garanzia, URL e pagamento tramite canali ufficiali. Un annuncio può contenere una frase sospetta senza essere una truffa, o viceversa.</p>`)}
+function buildProductHistory(x){
+ const key=String(x.historyKey||productKey(x));
+ const currency=x.currency||'UNK';
+ const rows=scanHistory.filter(r=>r&&r.key===key&&(r.currency||'UNK')===currency&&Number(r.price)>0).sort((a,b)=>new Date(a.date)-new Date(b.date)).slice(-30);
+ const latest=rows[rows.length-1];
+ const metric=(label,value)=>`<div><span>${label}</span><b>${value}</b></div>`;
+ let chart='';
+ if(rows.length<2){
+  chart=`<div class="detail-history-empty">${rows.length===1?'È presente una sola osservazione. Esegui una nuova ricerca o scansione dello stesso prodotto per creare la linea di andamento.':'Nessuna osservazione storica ancora disponibile per questo prodotto. Le prossime scansioni reali verranno registrate qui.'}</div>`;
+ }else{
+  const vals=rows.map(r=>Number(r.price)),min=Math.min(...vals),max=Math.max(...vals),range=(max-min)||Math.max(1,max*.035),pad=range*.16,lo=Math.max(0,min-pad),hi=max+pad;
+  const W=720,H=170,L=58,R=15,T=12,B=125;
+  const pts=rows.map((r,i)=>({x:L+(W-L-R)*(i/(rows.length-1)),y:B-(B-T)*((Number(r.price)-lo)/(hi-lo)),row:r}));
+  const line=pts.map((p,i)=>`${i?'L':'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const area=`${line} L${pts[pts.length-1].x.toFixed(1)},${B} L${pts[0].x.toFixed(1)},${B} Z`;
+  const grid=[0,1,2].map(i=>{const y=T+(B-T)*i/2,v=hi-(hi-lo)*i/2;return `<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" class="chart-grid"/><text x="3" y="${y+4}" class="chart-axis">${esc(money(v,currency))}</text>`}).join('');
+  const circles=pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4" class="chart-point"><title>${esc(money(p.row.price,currency))} · ${esc(new Date(p.row.date).toLocaleString('it-IT'))} · ${esc(p.row.store||'Store')}</title></circle>`).join('');
+  const ticks=[0,Math.floor((pts.length-1)/2),pts.length-1].filter((v,i,a)=>a.indexOf(v)===i).map(i=>`<text x="${pts[i].x}" y="${B+23}" text-anchor="${i===0?'start':i===pts.length-1?'end':'middle'}" class="chart-axis">${esc(new Date(pts[i].row.date).toLocaleDateString('it-IT',{day:'2-digit',month:'short'}))}</text>`).join('');
+  chart=`<svg class="price-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Storico prezzi di ${esc(x.title)}"><defs><linearGradient id="detailPriceArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c9ff45" stop-opacity=".25"/><stop offset="1" stop-color="#c9ff45" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#detailPriceArea)"/><path d="${line}" class="chart-line"/>${circles}${ticks}</svg>`;
+ }
+ const values=rows.map(r=>Number(r.price));
+ const min=values.length?Math.min(...values):null,max=values.length?Math.max(...values):null,avg=values.length?values.reduce((a,b)=>a+b,0)/values.length:null;
+ return `<section class="detail-history"><div class="detail-history-head"><div><strong>Storico prezzi · prodotto selezionato</strong><small>${rows.length} osservazioni reali · ultimi ${rows.length} punti registrati${latest?' · ultimo controllo '+esc(new Date(latest.date).toLocaleString('it-IT')):''}</small></div><div class="detail-history-current">${money(x.price,currency)}</div></div><div class="detail-history-chart">${chart}</div><div class="detail-history-metrics">${metric('MINIMO',min===null?'—':money(min,currency))}${metric('MEDIA',avg===null?'—':money(avg,currency))}${metric('MASSIMO',max===null?'—':money(max,currency))}</div></section>`;
+}
+function detail(id){const x=inspect(alerts.find(a=>a.id===id));if(!x)return;const [lab,col]=riskLabel(x.riskScore);showModal('Dettaglio anomalia',`<div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><div><div style="font-size:14px;font-weight:800">${esc(x.title)}</div><div style="font-size:9px;color:#8295a8;margin-top:5px">${esc(x.store)} · ${esc(x.category)} · LIVE DATA</div></div><div class="score-ring" style="--score-color:${col}">${x.riskScore}</div></div><div class="setting-row"><div><label>Prezzo estratto dalla pagina</label></div><b>${money(x.price,x.currency||'EUR')}</b></div>${buildProductHistory(x)}<div class="setting-row"><div><label>Riferimento reale</label><small>${esc(x.referenceSource||'Non disponibile: serve lo storico o il confronto con altri store.')}</small></div><b>${x.reference?money(x.reference,x.currency||'EUR'):'—'}</b></div><div class="setting-row"><div><label>Scostamento</label></div><b style="color:#f6c96b">${x.reference?x.discount.toFixed(1)+'%':'Non calcolabile'}</b></div><div class="setting-row"><div><label>Rischio indicativo</label></div><b style="color:${col}">${lab}</b></div><div class="setting-row"><div><label>Venditore esposto dalla pagina</label></div><b>${esc(x.seller||'Non disponibile')}</b></div><div class="setting-row"><div><label>Valutazione prodotto</label></div><b>${x.rating?esc(x.rating)+' / 5'+(x.reviewCount?' · '+esc(x.reviewCount)+' recensioni':''):'Non disponibile'}</b></div><p style="font-weight:800;color:#9db0c0;letter-spacing:.12em;font-size:8px">SEGNALI NELLA DESCRIZIONE</p>${x.findings.length?x.findings.map(f=>`<div class="finding"><i>⚑</i><span><b>${esc(f.label)}</b><br>${esc(f.why)}</span></div>`).join(''):x.description?'<div class="finding ok-finding">✓ Nessuna frase di rischio configurata rilevata nel testo leggibile.</div>':'<div class="finding"><i>!</i><span>Descrizione non disponibile: controllo testuale incompleto.</span></div>'}${x.provider==='SerpApi'?'<div class="finding"><i>!</i><span>Analisi basata sullo snippet Google Shopping: non equivale alla descrizione completa del venditore. Per il controllo testuale completo, esegui anche la scansione del link prodotto supportato.</span></div>':''}<p style="border-top:1px solid var(--line);padding-top:10px">${esc(x.description)}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-small" id="detail-save">＋ Watchlist</button><button class="btn btn-secondary btn-small" id="detail-copy">Copia rapporto</button>${x.url?`<a class="btn btn-secondary btn-small" data-action="open-link" data-risk="${x.riskScore}" data-flagged="1" href="${esc(safeUrl(x.url))}" rel="noopener noreferrer" target="_blank">Verifica link ↗</a>`:''}</div>`);$('#detail-save').addEventListener('click',()=>{saveItem(x);closeModal()});$('#detail-copy').addEventListener('click',()=>copyReport(x))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const id=b.dataset.id,action=b.dataset.action;if(action==='detail')detail(id);if(action==='save'){const x=alerts.find(a=>a.id===id);if(x)saveItem(x)}if(action==='unsave'){saved=saved.filter(x=>x!==id);persist();render();toast('Rimosso dalla watchlist')}if(action==='open-link'&&b.dataset.flagged==='1'){e.preventDefault();const confirmed=window.confirm('ATTENZIONE — INSERZIONE SEGNALATA DA FOGLABS PRICEPULSE. Sono stati rilevati indicatori di possibile anomalia o rischio. Non inviare anticipi, non pagare fuori dalla piattaforma e verifica venditore, resi e protezione acquisti direttamente sul marketplace. Vuoi comunque aprire il link per controllarlo?');if(confirmed)window.open(b.href,'_blank','noopener,noreferrer')}});
+$('#search').addEventListener('input',renderAlerts);$('#store-filter').addEventListener('change',renderAlerts);$('#sort-filter').addEventListener('change',renderAlerts);
+$('#category-row').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;currentCategory=b.dataset.category;$$('.category-chip').forEach(x=>x.classList.toggle('active',x===b));renderAlerts()});
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{currentTab=b.dataset.tab;$$('.tab').forEach(t=>t.classList.toggle('active',t===b));renderAlerts()}));
+
+function updateSerpApiStatus(){
+ const status=$('#serpapi-status');if(!status)return;
+ const inputKey=String($('#serpapi-key')?.value||sessionSerpApiKey||'').trim();
+ const rememberedKey=!!read(STORAGE.serpapiKey,'');
+ const serverConfigured=!!integrationsState.serpapi?.configured;
+ const configured=!!inputKey||serverConfigured;
+ const label=rememberedKey?'CHIAVE RICORDATA SU QUESTO BROWSER':inputKey?'CHIAVE INSERITA · NON ANCORA SALVATA':serverConfigured?'SECRET SERVER CONFIGURATO':'CHIAVE NON INSERITA';
+ status.className='integration-status '+(configured?'connected':'offline');
+ status.innerHTML=`<span class="dot"></span> ${esc(label)}`;
+}
+function initializeSerpApiKey(){
+ const stored=String(read(STORAGE.serpapiKey,'')||'').trim();
+ sessionSerpApiKey=stored;
+ const input=$('#serpapi-key'),remember=$('#serpapi-remember-key');
+ if(input)input.value=stored;
+ if(remember)remember.checked=!!stored;
+ updateSerpApiStatus();
+}
+function saveSerpApiKey(){
+ const key=String($('#serpapi-key')?.value||'').trim();
+ const remember=$('#serpapi-remember-key')?.checked===true;
+ if(!key){toast('Incolla prima una API key valida');$('#serpapi-key')?.focus();return}
+ sessionSerpApiKey=key;
+ if(remember){write(STORAGE.serpapiKey,key);toast('API key salvata su questo browser')}
+ else{try{localStorage.removeItem(STORAGE.serpapiKey)}catch{};toast('API key attiva solo per questa sessione')}
+ updateSerpApiStatus();
+}
+function clearSerpApiKey(){
+ sessionSerpApiKey='';
+ const input=$('#serpapi-key'),remember=$('#serpapi-remember-key');
+ if(input){input.value='';input.type='password'}
+ if(remember)remember.checked=false;
+ try{localStorage.removeItem(STORAGE.serpapiKey)}catch{}
+ const toggle=$('#serpapi-key-toggle');if(toggle)toggle.textContent='Mostra';
+ updateSerpApiStatus();toast('API key rimossa dalla memoria di questo browser e dalla sessione');
+}
+async function loadIntegrationStatus(){
+ const ids={serpapi:$('#serpapi-status'),telegram:$('#telegram-integration-status'),webhook:$('#webhook-status')};
+ for(const el of Object.values(ids)){if(el){el.className='integration-status offline';el.innerHTML='<span class="dot"></span> VERIFICA CONFIGURAZIONE…'}}
+ try{
+  const response=await fetch('/api/integrations/status',{headers:{'Accept':'application/json'},cache:'no-store'});
+  const data=await response.json();if(!response.ok||!data.ok)throw new Error('status unavailable');
+  integrationsState=data.integrations||{};
+  const paint=(el,configured,label)=>{if(!el)return;el.className='integration-status '+(configured?'connected':'offline');el.innerHTML=`<span class="dot"></span> ${configured?'COLLEGATO':'NON CONFIGURATO'} · ${esc(label)}`};
+  const inputKey=String($('#serpapi-key')?.value||sessionSerpApiKey||'').trim();
+  const rememberedKey=!!read(STORAGE.serpapiKey,'');
+  paint(ids.serpapi,!!inputKey||!!integrationsState.serpapi?.configured,rememberedKey?'CHIAVE RICORDATA SU QUESTO BROWSER':inputKey?'CHIAVE DISPONIBILE IN QUESTA SESSIONE':'SERPAPI / GOOGLE SHOPPING');
+  paint(ids.telegram,!!integrationsState.telegram?.configured,'TELEGRAM BOT API');
+  paint(ids.webhook,!!integrationsState.webhookBot?.configured,'WEBHOOK BOT');
+  if(ids.webhook&&integrationsState.webhookBot?.configured&&!integrationsState.webhookBot?.proofReady){ids.webhook.className='integration-status offline';ids.webhook.innerHTML='<span class="dot"></span> CONFIGURATO · MANCA LA FIRMA PRICEPULSE_SIGNING_SECRET';}
+  telegramConfigured=!!integrationsState.telegram?.configured;
+ }catch{
+  for(const [key,el] of Object.entries(ids)){if(el){el.className='integration-status offline';el.innerHTML='<span class="dot"></span> DEPLOY CLOUDFLARE PAGES PER VERIFICARE'}}
+ }
+ const te=$('#integration-telegram-enabled');if(te)te.checked=!!settings.telegramEnabled;
+ const we=$('#integration-webhook-enabled');if(we)we.checked=!!settings.webhookEnabled;
+}
+function providerGroupKeys(item){
+ const keys=[];const id=clean(item.productId||item.id||'').trim();if(id)keys.push(`id:${id}`);
+ // Google can return the same model with different offer IDs. Use an exact,
+ // normalized model-title key as a second matching path, never fuzzy matching.
+ const stop=new Set(['nuovo','nuova','originale','official','store','spedizione','gratis','con','per','the','with','from','versione','offerta','vendita','negozio','prezzo']);
+ const tokens=clean(item.title||'').replace(/[^a-z0-9]+/g,' ').split(/\s+/).filter(w=>w.length>1&&!stop.has(w)).sort();
+ if(tokens.length)keys.push(`title:${tokens.join('|')}`);return [...new Set(keys)];
+}
+function renderProviderCases(items,stats={}){
+ const root=$('#provider-results');if(!root)return;
+ const summary=`<div class="provider-summary">RICERCA COMPLETATA · ${Number(stats.total||0)} OFFERTE REALI LETTE · ${Number(stats.comparable||0)} CONFRONTABILI · ${Number(stats.notComparable||0)} SENZA RIFERIMENTO · ${Number(stats.normal||0)} NELLA NORMA</div>`;
+ if(!items.length){
+  const message=stats.total===0?'Il provider non ha restituito offerte per questa query. Prova con il nome completo del modello o controlla la quota del tuo account.':stats.comparable===0?'Le offerte sono state recuperate, ma non è stato trovato un riferimento affidabile per lo stesso modello. PricePulse non inventa un prezzo normale.':'Ricerca eseguita correttamente: non sono emersi errori prezzo verificabili oltre la soglia impostata. Le offerte normali restano escluse dal feed.';
+  root.innerHTML=summary+`<div class="empty"><strong>${stats.total===0?'Nessun risultato dal provider':'Nessuna anomalia confermata'}</strong><span>${message}</span></div>`;return;
+ }
+ root.innerHTML=summary+items.map(x=>`<div class="provider-case"><strong>${esc(x.title)}</strong><small>${esc(x.store)} · ${money(x.price,x.currency)} · riferimento ${money(x.reference,x.currency)} · <b style="color:#f6c96b">-${x.discount.toFixed(1)}%</b><br>${esc(x.referenceSource)}${x.snippet?'<br>Snippet: '+esc(x.snippet):''}</small><div class="provider-actions"><button class="btn btn-secondary btn-small" data-provider-detail="${esc(x.id)}">Apri caso in console</button>${x.url?`<a class="btn btn-secondary btn-small" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener noreferrer">Verifica fonte ↗</a>`:''}</div></div>`).join('');
+ root.querySelectorAll('[data-provider-detail]').forEach(btn=>btn.addEventListener('click',()=>{const id=btn.dataset.providerDetail;const x=alerts.find(a=>a.id===id);if(!x)return;switchView('dashboard');detail(id)}));
+}
+function syncProviderAlert(item,newAlerts){
+ const index=alerts.findIndex(existing=>existing.id===item.id);
+ if(!item.isAnomaly){if(index>=0)alerts.splice(index,1);return;}
+ if(index<0){alerts.unshift(item);newAlerts.push(item);return;}
+ const previous=alerts[index]||{};
+ const becamePriceAnomaly=item.isPriceAnomaly&&!previous.isPriceAnomaly;
+ const priceDropped=item.isPriceAnomaly&&Number(previous.price)>Number(item.price)+0.01;
+ alerts[index]=item;
+ // Notify only when the listing becomes a price anomaly or its actual price
+ // drops further; repeated identical searches do not create another alert.
+ if(becamePriceAnomaly||priceDropped)newAlerts.push(item);
+}
+async function runProviderSearch(event){
+ event?.preventDefault();
+ const query=$('#provider-query')?.value?.trim()||'';
+ if(query.length<3){toast('Inserisci un modello di almeno 3 caratteri');$('#provider-query')?.focus();return}
+ const apiKey=String(sessionSerpApiKey||$('#serpapi-key')?.value||'').trim();
+ if(location.protocol==='file:'||/\.github\.io$/i.test(location.hostname)){
+  const root=$('#provider-results');root.innerHTML='<div class="finding"><i>!</i><span><b>Il motore di ricerca server non è disponibile su questo hosting.</b><br>Pubblica il progetto completo su Cloudflare Pages includendo la cartella functions. GitHub Pages e il file aperto direttamente non eseguono le API server-side.</span></div>';return;
+ }
+ const button=$('#provider-search-button'),root=$('#provider-results');
+ button.disabled=true;button.textContent='Ricerca…';root.innerHTML='<div class="empty"><strong>Ricerca Google Shopping avviata…</strong><span>Connessione al motore SerpApi. Attendi la risposta; se la chiave o la quota non sono valide, verrà mostrato l’errore restituito.</span></div>';
+ try{
+  const response=await fetch('/api/providers/serpapi/search',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,...(apiKey?{apiKey}:{})}),cache:'no-store',signal:AbortSignal.timeout(25000)});
+  const payload=await response.json().catch(()=>({}));
+  if(response.status===404)throw new Error('Endpoint di ricerca non trovato (404). Pubblica tutta la cartella del progetto su Cloudflare Pages, mantenendo functions/ nella root e public/ come output directory.');
+  if(!response.ok||!payload.ok)throw new Error(payload.message||`Ricerca provider non riuscita (HTTP ${response.status}).`);
+  const rows=Array.isArray(payload.results)?payload.results:[];const groups=new Map();
+  for(const row of rows){for(const key of providerGroupKeys(row)){if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row)}}
+  const candidates=[],newAlerts=[];let notComparable=0,comparable=0,normal=0;
+  const fetchedAt=payload.checkedAt||now();
+  // Every valid real offer becomes a historical observation, not only price anomalies.
+  for(const row of rows){if(row.title&&Number(row.price)>0){const historyKey=productKey({title:row.title});scanHistory.push({key:historyKey,currency:row.currency||'UNK',title:row.title,price:Number(row.price),url:row.link,store:row.source||'Google Shopping',date:row.fetchedAt||fetchedAt});}}
+  for(const row of rows){
+   const group=[...new Set(providerGroupKeys(row).flatMap(key=>groups.get(key)||[]))].filter(other=>other.currency===row.currency&&other.price>0);
+   let reference=0,referenceSource='';
+   const benchmark=marketReference(group.map(other=>({store:other.source,price:other.price})),2);
+   if(benchmark){reference=benchmark.price;referenceSource=`mediana dei prezzi per ${benchmark.storeCount} store distinti abbinati da Google Shopping`}
+   if(!reference){notComparable++;continue}
+   comparable++;
+   const category=guessCategory(row.title),historyKey=productKey({title:row.title});
+   const item={id:makeId(`${row.id}|${row.link}`),title:row.title,historyKey,price:row.price,reference,referenceSource,currency:row.currency||'EUR',description:row.snippet||'',url:row.link,store:row.source||'Google Shopping',category,date:fetchedAt,fetchedAt,scanProof:row.notificationProof||'',seller:row.source||'',rating:row.rating||null,reviewCount:row.reviews||null,real:true,demo:false,provider:'SerpApi',snippet:row.snippet||''};
+   const x=inspect(item);if(!x.isAnomaly)normal++;else candidates.push(x);
+   syncProviderAlert(x,newAlerts);
+  }
+  scanHistory=scanHistory.slice(-1000);scanCount+=rows.length;persist();render();
+  renderProviderCases(candidates,{total:rows.length,notComparable,comparable,normal});
+  if(newAlerts.length){sendTelegramPriceAlerts(newAlerts.filter(x=>x.isPriceAnomaly));sendWebhookPriceAlerts(newAlerts.filter(x=>x.isPriceAnomaly));}
+  if(apiKey){const status=$('#serpapi-status');if(status){status.className='integration-status connected';status.innerHTML='<span class="dot"></span> CHIAVE SESSIONE · RICERCA ESEGUITA'}}
+  toast(`${rows.length} offerte lette · ${candidates.length} anomalie candidate`);
+ }catch(error){
+  const message=error?.name==='TimeoutError'?'Il provider ha impiegato troppo tempo. Riprova tra poco.':error instanceof TypeError?'Connessione all’API non riuscita. Controlla la rete e verifica che il progetto sia pubblicato su Cloudflare Pages.':error?.message||'Errore temporaneo';
+  root.innerHTML=`<div class="finding"><i>!</i><span><b>Ricerca non completata</b><br>${esc(message)}</span></div>`;toast(message);
+ }finally{button.disabled=false;button.textContent='Cerca offerte'}
+}
+async function sendWebhookPriceAlerts(items){
+ if(!settings.webhookEnabled)return;
+ const pending=[],keys=[];
+ for(const x of items){
+  if(!x.isPriceAnomaly||!(Number(x.price)>0&&Number(x.reference)>Number(x.price))||!x.scanProof)continue;
+  const key=`${makeId(x.url||x.id)}|${Number(x.price).toFixed(2)}|${Number(x.reference).toFixed(2)}`;if(webhookNotified[key])continue;
+  pending.push({title:x.title,price:x.price,reference:x.reference,currency:x.currency||'EUR',store:x.store,seller:x.seller,url:x.url,riskScore:x.riskScore,fetchedAt:x.fetchedAt||x.date,proof:x.scanProof});keys.push(key);
+ }
+ if(!pending.length)return;
+ try{const response=await fetch('/api/bot/webhook/notify',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({offers:pending,minDiscount:settings.threshold})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw new Error(data.message||'Invio webhook non riuscito');if(data.sent){for(const key of keys)webhookNotified[key]=Date.now();const entries=Object.entries(webhookNotified).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,500);webhookNotified=Object.fromEntries(entries);write(STORAGE.webhookNotified,webhookNotified);toast(`Webhook bot: ${data.count} avviso/i inviato/i`)}}
+ catch(error){toast(`Webhook non inviato: ${error.message||'errore di connessione'}`)}
+}
+async function sendWebhookTest(){const button=$('#integration-webhook-test');if(!button)return;button.disabled=true;const original=button.textContent;button.textContent='Invio…';try{const response=await fetch('/api/bot/webhook/test',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw new Error(data.message||'Test webhook non riuscito');toast('Messaggio di test inviato al webhook bot')}catch(error){toast(error.message||'Webhook non configurato')}finally{button.disabled=false;button.textContent=original;loadIntegrationStatus()}}
+async function sendTelegramIntegrationTest(){const button=$('#integration-telegram-test');if(!button)return;button.disabled=true;const original=button.textContent;button.textContent='Invio…';try{const response=await fetch('/api/telegram/test',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw new Error(data.message||'Test Telegram non riuscito');toast('Messaggio di test inviato su Telegram')}catch(error){toast(error.message||'Telegram non configurato')}finally{button.disabled=false;button.textContent=original;loadIntegrationStatus()}}
+
+function switchView(name){activeView=name;$$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));$$('.nav button[data-view],.top-nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('#sidebar').classList.remove('open');const form=$('#scan-form'),batch=$('#batch-results'),result=$('#analysis-result');if(name==='scanner'){const mount=$('#scanner-mount');mount.appendChild(form);mount.appendChild(batch);mount.appendChild(result)}else if(form.parentElement.id==='scanner-mount'){const analyzer=$('#analyzer-panel');analyzer.insertBefore(form,batch);analyzer.insertBefore(batch,result);analyzer.appendChild(result)}}
+$$('.nav button[data-view]').forEach(b=>b.addEventListener('click',()=>{switchView(b.dataset.view);if(b.dataset.view==='integrations')loadIntegrationStatus()}));$$('.top-nav button[data-view]').forEach(b=>b.addEventListener('click',()=>{switchView(b.dataset.view);if(b.dataset.view==='integrations')loadIntegrationStatus()}));$('#history-product-select').addEventListener('change',e=>{selectedHistoryKey=e.target.value;renderPriceHistory()});
+$('#serpapi-key').addEventListener('input',()=>{sessionSerpApiKey=String($('#serpapi-key').value||'').trim();updateSerpApiStatus()});
+$('#serpapi-remember-key').addEventListener('change',e=>{if(!e.target.checked){try{localStorage.removeItem(STORAGE.serpapiKey)}catch{};updateSerpApiStatus();toast('La chiave salvata è stata rimossa; resta utilizzabile finché la scheda è aperta')}else{toast('Premi “Salva e ricorda” per conservarla su questo browser')}});
+$('#serpapi-key-save').addEventListener('click',saveSerpApiKey);
+$('#serpapi-key-toggle').addEventListener('click',()=>{const input=$('#serpapi-key'),button=$('#serpapi-key-toggle');const show=input.type==='password';input.type=show?'text':'password';button.textContent=show?'Nascondi':'Mostra'});
+$('#serpapi-key-clear').addEventListener('click',clearSerpApiKey);
+$('#provider-search-form').addEventListener('submit',runProviderSearch);$('#integration-telegram-test').addEventListener('click',sendTelegramIntegrationTest);$('#integration-webhook-test').addEventListener('click',sendWebhookTest);$('#refresh-integrations').addEventListener('click',loadIntegrationStatus);$('#integration-telegram-enabled').addEventListener('change',e=>{settings.telegramEnabled=e.target.checked;persist();const t=$('#telegram-enabled');if(t)t.checked=settings.telegramEnabled;toast(settings.telegramEnabled?'Avvisi Telegram attivati':'Avvisi Telegram disattivati')});$('#integration-webhook-enabled').addEventListener('change',e=>{settings.webhookEnabled=e.target.checked;persist();const t=$('#webhook-enabled');if(t)t.checked=settings.webhookEnabled;toast(settings.webhookEnabled?'Webhook bot attivato':'Webhook bot disattivato')});$('#open-settings').addEventListener('click',openSettings);$('#settings-shortcut').addEventListener('click',openSettings);$('#open-rules').addEventListener('click',openRules);$('#menu-toggle').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
+$('#export-data').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'FogLabs PricePulse Richard Edition',exportedAt:now(),alerts,saved,settings,scanHistory,scanCount,notified,webhookNotified},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='foglabs-pricepulse-local-data.json';a.click();URL.revokeObjectURL(a.href);toast('Esportazione preparata')});
+// Restore the explicitly remembered provider key on this browser, then render.
+initializeSerpApiKey();
+render();checkLiveEngine();loadIntegrationStatus();
+})();
+</script>
+</body>
+</html>
