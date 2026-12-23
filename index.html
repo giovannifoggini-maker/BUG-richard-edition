@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./site.webmanifest">
 <meta name="description" content="FogLabs PricePulse Richard Edition — analisi locale di anomalie di prezzo e segnali di possibile truffa.">
-<title>FogLabs • PricePulse Richard Edition 3.5.2</title>
+<title>FogLabs • PricePulse Richard Edition 3.6.0</title>
 <style>
 :root{
   color-scheme:dark;--bg:#05080d;--panel:#0b1119;--panel2:#0e1722;--line:rgba(143,178,205,.13);
@@ -38,12 +38,12 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;
 .view{display:none}.view.active{display:block}.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:20px;z-index:30}.modal-backdrop.show{display:flex}.modal{width:min(560px,100%);max-height:88vh;overflow:auto;border:1px solid rgba(123,177,204,.22);border-radius:19px;background:linear-gradient(145deg,#101b28,#080e16);box-shadow:0 30px 100px rgba(0,0,0,.65)}.modal-head{display:flex;align-items:center;justify-content:space-between;padding:17px 18px;border-bottom:1px solid var(--line)}.modal-head strong{font-size:12px}.modal-body{padding:18px}.modal-body p{font-size:10px;line-height:1.7;color:#9aabbb}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}.setting-row:last-child{border:0}.setting-row label{font-size:10px;color:#c0cfdb}.setting-row small{display:block;color:var(--muted);font-size:8px;margin-top:4px}.setting-row input[type=range]{width:135px;accent-color:var(--cyan)}.toast{position:fixed;right:22px;bottom:22px;z-index:60;padding:12px 15px;border:1px solid rgba(89,224,239,.25);border-radius:12px;background:#101d29;color:#dffaff;font-size:10px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s}.toast.show{opacity:1;transform:translateY(0)}.mobile-menu{display:none}
 
 .key-memory-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:9px;padding:9px 10px;border:1px solid rgba(180,221,134,.12);border-radius:10px;background:rgba(5,12,7,.55)}.key-memory-row label{display:flex;align-items:center;gap:8px;font-size:9px;color:#c5d5ba}.key-memory-row input{width:16px;height:16px;accent-color:#c9ff45}.key-memory-row .btn{font-size:9px;padding:8px 10px}.key-security-note{font-size:9px;line-height:1.55;color:#a6b59b;border-left:2px solid rgba(201,255,69,.45);padding-left:10px;margin:9px 0 0}.detail-history{margin:14px 0;padding:13px;border:1px solid rgba(201,255,69,.17);border-radius:14px;background:linear-gradient(145deg,rgba(20,33,12,.54),rgba(5,10,6,.78))}.detail-history-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.detail-history-head strong{display:block;color:#e8f6dd;font-size:10px}.detail-history-head small{display:block;color:#8f9e84;font-size:8px;margin-top:4px;line-height:1.5}.detail-history-current{font-size:15px;font-weight:850;color:#d8ff72;white-space:nowrap}.detail-history-chart{min-height:110px;margin-top:8px;display:flex;align-items:center;justify-content:center}.detail-history-chart .price-svg{max-height:160px}.detail-history-empty{font-size:9px;color:#a0ae96;text-align:center;padding:17px 8px;line-height:1.55}.detail-history-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:9px;border-top:1px solid rgba(180,221,134,.1)}.detail-history-metrics span{display:block;font-size:7px;letter-spacing:.1em;color:#84927a}.detail-history-metrics b{display:block;font-size:9px;color:#d8e6c9;margin-top:4px}
-.integration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-items:start}.integration-card{padding:18px}.integration-card h3{margin:0;font-size:13px}.integration-card p{font-size:10px;line-height:1.6;color:var(--muted)}.integration-status{display:flex;align-items:center;gap:8px;font-size:9px;font-weight:800;letter-spacing:.08em;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(5,12,19,.62);margin:12px 0}.integration-status .dot{width:7px;height:7px;border-radius:50%;background:#697c90}.integration-status.connected{color:#8cf0c0;border-color:rgba(104,240,189,.22)}.integration-status.connected .dot{background:#68f0bd;box-shadow:0 0 10px #68f0bd}.integration-status.offline{color:#f6c96b}.integration-status.offline .dot{background:#f6c96b}.secret-list{display:grid;gap:7px;margin:12px 0}.secret-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(3,8,14,.5);font-size:9px}.secret-item code{color:#8fe8ec;overflow-wrap:anywhere}.integration-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}.integration-form input,.secret-entry input{height:39px;min-width:0;width:100%;background:#080f17;border:1px solid rgba(135,164,188,.16);border-radius:10px;padding:0 11px;color:#eaf4fb;font-size:10px;outline:none}.secret-entry{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px;margin-top:8px}.secret-entry .btn{padding:9px 10px}.field .hint{display:block;margin-top:7px}.provider-summary{font-size:9px;color:#a8bbca;padding:9px 10px;border:1px solid rgba(89,224,239,.14);border-radius:10px;background:rgba(15,35,45,.35);line-height:1.55;margin-bottom:8px}.provider-results{display:grid;gap:8px;margin-top:12px}.provider-case{border:1px solid rgba(246,201,107,.2);background:rgba(28,24,16,.33);border-radius:12px;padding:11px}.provider-case strong{font-size:10px;line-height:1.45;display:block}.provider-case small{display:block;color:var(--muted);font-size:9px;margin-top:4px;line-height:1.5}.provider-case .provider-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.toggle-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);margin-top:10px}.toggle-line label{font-size:10px;color:#c0cfdb}.integration-note{font-size:9px!important;color:#8499ac!important;border-left:2px solid rgba(89,224,239,.5);padding-left:10px;margin-top:13px!important}
+.integration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-items:start}.integration-card{padding:18px}.integration-card h3{margin:0;font-size:13px}.integration-card p{font-size:10px;line-height:1.6;color:var(--muted)}.integration-status{display:flex;align-items:center;gap:8px;font-size:9px;font-weight:800;letter-spacing:.08em;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(5,12,19,.62);margin:12px 0}.integration-status .dot{width:7px;height:7px;border-radius:50%;background:#697c90}.integration-status.connected{color:#8cf0c0;border-color:rgba(104,240,189,.22)}.integration-status.connected .dot{background:#68f0bd;box-shadow:0 0 10px #68f0bd}.integration-status.offline{color:#f6c96b}.integration-status.offline .dot{background:#f6c96b}.secret-list{display:grid;gap:7px;margin:12px 0}.secret-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(3,8,14,.5);font-size:9px}.secret-item code{color:#8fe8ec;overflow-wrap:anywhere}.integration-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}.integration-form input,.secret-entry input{height:39px;min-width:0;width:100%;background:#080f17;border:1px solid rgba(135,164,188,.16);border-radius:10px;padding:0 11px;color:#eaf4fb;font-size:10px;outline:none}.secret-entry{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px;margin-top:8px}.secret-entry .btn{padding:9px 10px}.field .hint{display:block;margin-top:7px}.provider-summary{font-size:9px;color:#a8bbca;padding:9px 10px;border:1px solid rgba(89,224,239,.14);border-radius:10px;background:rgba(15,35,45,.35);line-height:1.55;margin-bottom:8px}.provider-results{display:grid;gap:8px;margin-top:12px}.provider-case{border:1px solid rgba(246,201,107,.2);background:rgba(28,24,16,.33);border-radius:12px;padding:11px}.provider-case strong{font-size:10px;line-height:1.45;display:block}.provider-case small{display:block;color:var(--muted);font-size:9px;margin-top:4px;line-height:1.5}.provider-case .provider-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.web-result{border-color:rgba(89,224,239,.18);background:rgba(9,24,31,.45)}.ai-response{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;color:#d4e2eb;font-size:10px;border-color:rgba(104,240,189,.2);background:rgba(6,23,20,.36)}.toggle-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);margin-top:10px}.toggle-line label{font-size:10px;color:#c0cfdb}.integration-note{font-size:9px!important;color:#8499ac!important;border-left:2px solid rgba(89,224,239,.5);padding-left:10px;margin-top:13px!important}
 @media(max-width:1100px){.app{grid-template-columns:215px minmax(0,1fr)}.workspace{grid-template-columns:minmax(0,1fr)}.analyzer{position:static}.alert-list{max-height:560px}}
 @media(max-width:720px){.integration-grid{grid-template-columns:1fr}.integration-form{grid-template-columns:minmax(0,1fr)}.secret-entry{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.secret-entry input{grid-column:1/3}.app{display:block}.sidebar{position:fixed;left:0;top:0;bottom:0;width:260px;height:100dvh;transform:translateX(-105%);transition:.25s;box-shadow:var(--shadow)}.sidebar.open{transform:translateX(0)}.main{padding:18px 14px 32px}.mobile-menu{display:inline-grid}.topbar{margin-bottom:19px}.hero{align-items:flex-start}.hero-right{display:none}.stats{grid-template-columns:1fr 1fr;gap:8px}.stat{padding:12px}.stat-num{font-size:23px}.toolbar{flex-wrap:wrap}.search-wrap{flex-basis:100%}.toolbar .select{flex:1}.category-row{margin-right:-14px}.workspace{gap:12px}.bottom-grid{grid-template-columns:1fr}.alert-card{grid-template-columns:38px minmax(0,1fr) auto;padding:10px;gap:9px}.product-icon{width:38px;height:38px}.price-side{min-width:81px}.current-price{font-size:15px}.alert-name{font-size:10px}.form-grid{grid-template-columns:1fr 1fr}.panel{border-radius:16px}.top-actions .mode-pill{font-size:9px;padding:7px 9px}}
 @media(max-width:390px){.form-grid{grid-template-columns:1fr}.alert-card{grid-template-columns:34px minmax(0,1fr)}.price-side{grid-column:2;text-align:left;display:flex;gap:9px;align-items:center}.ref-price,.discount,.risk-line{margin:0}.card-actions{grid-column:1/3}}
 
-/* ===== FOGLABS PRICEPULSE RICHARD EDITION 3.5.2 · MAC LIME DASHBOARD ===== */
+/* ===== FOGLABS PRICEPULSE RICHARD EDITION 3.6.0 · MAC LIME DASHBOARD ===== */
 :root{
  --bg:#020503;--panel:#07100c;--panel2:#0a1710;--line:rgba(184,229,146,.115);
  --muted:#87968a;--text:#f2f7ee;--sub:#c0ceb8;--cyan:#c9ff45;--blue:#8ebc43;--mint:#b6ed62;
@@ -107,7 +107,7 @@ body:after{opacity:.34;background:radial-gradient(ellipse at 17% 30%,rgba(195,25
     </nav>
     <div class="side-spacer"></div>
     <div class="local-card"><div class="local-title"><span class="local-dot"></span>Live page scanner</div><div class="local-copy">Scanner diretto sempre disponibile. Inserisci SerpApi nella sessione oppure configura un Secret Cloudflare; Telegram e webhook usano Secrets server-side.</div></div>
-    <div class="side-foot">FOGLABS / PRICEPULSE<br>RICHARD EDITION · v3.5.2 MAC GLOW</div>
+    <div class="side-foot">FOGLABS / PRICEPULSE<br>RICHARD EDITION · v3.6.0 MAC GLOW</div>
   </aside>
 
   <main class="main">
@@ -183,27 +183,44 @@ body:after{opacity:.34;background:radial-gradient(ellipse at 17% 30%,rgba(195,25
     </section>
 
     <section class="view" id="view-integrations">
-      <header class="hero"><div><div class="eyebrow">FOGLABS / CONNECTOR HUB</div><h1>Integrazioni <span>API & Bot.</span></h1><p>Inserisci la tua chiave SerpApi per la sessione corrente oppure usa un Secret server-side. Telegram e webhook restano configurati sul server. Tutti i connettori sono facoltativi.</p></div><div class="hero-right"><div class="edition-tag">SECURE <strong>SERVER SECRETS</strong></div></div></header>
+      <header class="hero"><div><div class="eyebrow">FOGLABS / CONNECTOR HUB</div><h1>Integrazioni <span>API & Bot.</span></h1><p>Ricerca Google reale, confronto offerte Shopping e AI pubblica AI Horde. SerpApi può usare una chiave per sessione o un Secret server-side; AI Horde funziona anche con accesso anonimo pubblico.</p></div><div class="hero-right"><div class="edition-tag">LIVE <strong>API CONNECTORS</strong></div></div></header>
       <div class="integration-grid">
         <section class="panel integration-card">
-          <div class="analyzer-label">DATA PROVIDER / 01</div><h3>SerpApi · Google Shopping</h3>
-          <p>Ricerca offerte reali tramite Google Shopping. PricePulse mostra soltanto anomalie confrontabili, non trasforma ogni risultato in un alert.</p>
+          <div class="analyzer-label">LIVE SEARCH PROVIDER / 01</div><h3>SerpApi · Google Search + Shopping</h3>
+          <p>Due ricerche distinte e reali: risultati web organici da Google e offerte prodotto da Google Shopping. Le pagine web non vengono scambiate per prezzi verificati.</p>
           <div class="integration-status offline" id="serpapi-status"><span class="dot"></span> VERIFICA CONFIGURAZIONE…</div>
           <div class="field" style="margin-top:12px">
             <label for="serpapi-key">La tua API key SerpApi</label>
             <div class="secret-entry"><input id="serpapi-key" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" maxlength="250" placeholder="Incolla qui la tua API key…" aria-describedby="serpapi-key-hint"><button class="btn btn-secondary" type="button" id="serpapi-key-toggle">Mostra</button><button class="btn btn-secondary" type="button" id="serpapi-key-clear">Pulisci</button></div>
             <div class="key-memory-row"><label><input id="serpapi-remember-key" type="checkbox"> Ricorda API su questo browser</label><button class="btn btn-secondary" type="button" id="serpapi-key-save">Salva e ricorda</button></div>
-            <span class="hint" id="serpapi-key-hint">La chiave viene inviata via HTTPS alla funzione Cloudflare e non viene restituita dal server. Se attivi “Ricorda”, viene salvata nel LocalStorage di questo browser e ripristinata alle prossime visite su questo dispositivo. Il LocalStorage non è cifrato: usalo solo su un dispositivo e un profilo browser personali. Per maggiore sicurezza usa il Secret SERPAPI_API_KEY su Cloudflare.</span>
+            <span class="hint" id="serpapi-key-hint">La chiave viene inviata via HTTPS alla funzione Cloudflare e non viene restituita dal server. Se attivi “Ricorda”, resta nel LocalStorage non cifrato di questo browser; per più sicurezza usa SERPAPI_API_KEY come Secret su Cloudflare.</span>
           </div>
-          <form id="provider-search-form" style="margin-top:14px">
-            <div class="field"><label for="provider-query">Cerca un modello preciso</label><input id="provider-query" type="search" minlength="3" maxlength="160" placeholder="es. Sony WH-1000XM5, RTX 4070, iPhone 15" required></div>
+          <form id="web-search-form" style="margin-top:16px">
+            <div class="field"><label for="web-query">Ricerca web reale</label><input id="web-query" type="search" minlength="3" maxlength="160" placeholder="es. prezzo RTX 5070 Italia, recensioni prodotto…" required></div>
+            <div class="integration-form"><div class="hint" style="align-self:center">Google Search · Italia · Italiano</div><button class="btn btn-primary" type="submit" id="web-search-button">Cerca sul web</button></div>
+          </form>
+          <div id="web-search-results" class="provider-results" aria-live="polite"></div>
+          <form id="provider-search-form" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+            <div class="field"><label for="provider-query">Confronta offerte prodotto</label><input id="provider-query" type="search" minlength="3" maxlength="160" placeholder="es. Sony WH-1000XM5, RTX 4070, iPhone 15" required></div>
             <div class="integration-form"><div class="hint" style="align-self:center">Google Shopping · Italia · Italiano</div><button class="btn btn-primary" type="submit" id="provider-search-button">Cerca offerte</button></div>
           </form>
           <div id="provider-results" class="provider-results" aria-live="polite"></div>
-          <p class="integration-note">SerpApi è un servizio esterno: la tua chiave deve essere valida e il tuo account deve avere quota disponibile. Per la ricerca API usa Cloudflare Pages (le funzioni server non vengono eseguite da GitHub Pages o aprendo il file HTML direttamente). Le offerte normali non entrano nel feed: qui vengono mostrati solo gli errori prezzo verificabili.</p>
+          <p class="integration-note">SerpApi richiede una chiave valida e quota disponibile. Le ricerche API funzionano su Cloudflare Pages: GitHub Pages e il file HTML aperto direttamente non eseguono le funzioni server. I risultati web mostrano fonti e snippet; le offerte Shopping entrano nel feed solo quando il confronto conferma un'anomalia.</p>
         </section>
         <section class="panel integration-card">
-          <div class="analyzer-label">NOTIFICATION BOT / 02</div><h3>Telegram Bot API</h3>
+          <div class="analyzer-label">PUBLIC AI ENGINE / 02</div><h3>AI Horde · Gestione intelligente</h3>
+          <p>Connessione all'API pubblica AI Horde tramite il front OpenAI-compatible. PricePulse rileva i modelli con worker online e usa la coda pubblica anonima senza obbligare a inserire una chiave.</p>
+          <div class="integration-status offline" id="aihorde-status"><span class="dot"></span> CONTROLLO MODELLI ONLINE…</div>
+          <div class="field"><label for="aihorde-model">Modello con worker disponibili</label><select id="aihorde-model"><option value="">Caricamento modelli pubblici…</option></select></div>
+          <div class="integration-form"><div class="hint" style="align-self:center">API pubblica · anonimo · coda condivisa</div><button class="btn btn-secondary" type="button" id="refresh-aihorde-models">Aggiorna modelli</button></div>
+          <div class="field" style="margin-top:14px"><label for="aihorde-prompt">Richiesta a PricePulse AI</label><textarea id="aihorde-prompt" rows="4" placeholder="Scrivi cosa vuoi analizzare…">Analizza i risultati web allegati. Riassumi le informazioni utili per PricePulse, separa fatti e ipotesi e indica quali fonti devo verificare direttamente. Non inventare prezzi o disponibilità.</textarea></div>
+          <div class="toggle-line"><label for="aihorde-use-search">Includi l'ultima ricerca web nei dati inviati</label><input id="aihorde-use-search" type="checkbox" checked style="width:18px;height:18px;accent-color:#68f0bd"></div>
+          <button class="btn btn-primary" type="button" id="aihorde-run">Esegui analisi con AI Horde</button>
+          <div id="aihorde-results" class="provider-results" aria-live="polite"></div>
+          <p class="integration-note">La chiave anonima pubblica ha priorità di coda più bassa e condivide i limiti con gli altri utenti anonimi: le risposte possono essere lente o temporaneamente non disponibili. Puoi configurare facoltativamente HORDE_API_KEY come Secret Cloudflare per usare una tua chiave.</p>
+        </section>
+        <section class="panel integration-card">
+          <div class="analyzer-label">NOTIFICATION BOT / 03</div><h3>Telegram Bot API</h3>
           <p>Ricevi un messaggio quando una scansione trova un prezzo sotto la soglia impostata. Puoi usare un bot personale creato tramite BotFather.</p>
           <div class="integration-status offline" id="telegram-integration-status"><span class="dot"></span> VERIFICA CONFIGURAZIONE…</div>
           <div class="secret-list"><div class="secret-item"><code>TELEGRAM_BOT_TOKEN</code><span>Secret obbligatorio</span></div><div class="secret-item"><code>TELEGRAM_CHAT_ID</code><span>Secret obbligatorio</span></div></div>
@@ -212,7 +229,7 @@ body:after{opacity:.34;background:radial-gradient(ellipse at 17% 30%,rgba(195,25
           <p class="integration-note">Crea un bot con @BotFather, avvia la chat con /start e configura i due Secrets in Cloudflare Pages → Settings → Variables and Secrets. Non inserire mai il token nel frontend o nel repository.</p>
         </section>
         <section class="panel integration-card">
-          <div class="analyzer-label">CUSTOM BOT ADAPTER / 03</div><h3>Webhook JSON personalizzato</h3>
+          <div class="analyzer-label">CUSTOM BOT ADAPTER / 04</div><h3>Webhook JSON personalizzato</h3>
           <p>Collega un bot o un'automazione che accetta richieste HTTPS POST JSON (ad esempio un endpoint personale o un sistema di automazione compatibile).</p>
           <div class="integration-status offline" id="webhook-status"><span class="dot"></span> VERIFICA CONFIGURAZIONE…</div>
           <div class="secret-list"><div class="secret-item"><code>BOT_WEBHOOK_URL</code><span>Secret HTTPS obbligatorio</span></div><div class="secret-item"><code>BOT_WEBHOOK_TOKEN</code><span>Token Bearer opzionale</span></div><div class="secret-item"><code>PRICEPULSE_SIGNING_SECRET</code><span>Firma dati consigliata</span></div></div>
@@ -221,9 +238,9 @@ body:after{opacity:.34;background:radial-gradient(ellipse at 17% 30%,rgba(195,25
           <p class="integration-note">Il bot riceve JSON con source, event, timestamp, text/content e offers. L'endpoint deve accettare HTTPS POST; se configuri un token, PricePulse lo invia come Authorization: Bearer.</p>
         </section>
         <section class="panel integration-card">
-          <div class="analyzer-label">SECURITY / 04</div><h3>Gestione credenziali</h3>
-          <p>Puoi usare la chiave SerpApi soltanto nella sessione oppure salvarla esplicitamente su questo browser. Per una protezione superiore, configura una chiave server come Secret Cloudflare.</p>
-          <div class="secret-list"><div class="secret-item"><span>Chiave ricordata su questo browser</span><strong style="color:#f6c96b">Opt-in</strong></div><div class="secret-item"><span>Chiavi incluse nella risposta API</span><strong style="color:#68f0bd">Mai</strong></div><div class="secret-item"><span>Chiave non ricordata</span><strong style="color:#68f0bd">Solo sessione</strong></div><div class="secret-item"><span>Scanner URL diretto</span><strong style="color:#68f0bd">Sempre disponibile</strong></div></div>
+          <div class="analyzer-label">SECURITY / 05</div><h3>Gestione credenziali</h3>
+          <p>La chiave SerpApi può restare nella sessione o essere salvata esplicitamente nel browser. AI Horde usa l’API pubblica anonima; una chiave personale è facoltativa e resta server-side.</p>
+          <div class="secret-list"><div class="secret-item"><span>Chiave SerpApi ricordata su questo browser</span><strong style="color:#f6c96b">Opt-in</strong></div><div class="secret-item"><span>AI Horde senza Secret</span><strong style="color:#68f0bd">API pubblica anonima</strong></div><div class="secret-item"><span>Chiavi incluse nella risposta API</span><strong style="color:#68f0bd">Mai</strong></div><div class="secret-item"><span>Chiave non ricordata</span><strong style="color:#68f0bd">Solo sessione</strong></div><div class="secret-item"><span>Scanner URL diretto</span><strong style="color:#68f0bd">Sempre disponibile</strong></div></div>
           <button class="btn btn-secondary" id="refresh-integrations" type="button">↻ Aggiorna stato connettori</button>
           <p class="integration-note">Dopo aver aggiunto o modificato un Secret, salva e avvia un nuovo deploy affinché la Function possa leggerlo.</p>
         </section>
@@ -255,6 +272,8 @@ let webhookNotified = read(STORAGE.webhookNotified,{});
 let telegramConfigured = false;
 let integrationsState = {};
 let sessionSerpApiKey = String(read(STORAGE.serpapiKey,'')||'').trim();
+let latestWebSearch = {query:'',results:[],checkedAt:''};
+let hordeModels = [];
 let scanCount = Number(localStorage.getItem(STORAGE.scans)||0);
 let currentTab='all',currentCategory='all',activeView='dashboard',lastResult=null,selectedHistoryKey='';
 if(!Array.isArray(alerts)) alerts=[];
@@ -464,7 +483,7 @@ function buildProductHistory(x){
   const vals=rows.map(r=>Number(r.price)),min=Math.min(...vals),max=Math.max(...vals),range=(max-min)||Math.max(1,max*.035),pad=range*.16,lo=Math.max(0,min-pad),hi=max+pad;
   const W=720,H=170,L=58,R=15,T=12,B=125;
   const pts=rows.map((r,i)=>({x:L+(W-L-R)*(i/(rows.length-1)),y:B-(B-T)*((Number(r.price)-lo)/(hi-lo)),row:r}));
-  const line=pts.map((p,i)=>`${i?'L':'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const line=pts.map((p,i)=>`${i?'L':'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join('');
   const area=`${line} L${pts[pts.length-1].x.toFixed(1)},${B} L${pts[0].x.toFixed(1)},${B} Z`;
   const grid=[0,1,2].map(i=>{const y=T+(B-T)*i/2,v=hi-(hi-lo)*i/2;return `<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" class="chart-grid"/><text x="3" y="${y+4}" class="chart-axis">${esc(money(v,currency))}</text>`}).join('');
   const circles=pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4" class="chart-point"><title>${esc(money(p.row.price,currency))} · ${esc(new Date(p.row.date).toLocaleString('it-IT'))} · ${esc(p.row.store||'Store')}</title></circle>`).join('');
@@ -518,7 +537,7 @@ function clearSerpApiKey(){
  updateSerpApiStatus();toast('API key rimossa dalla memoria di questo browser e dalla sessione');
 }
 async function loadIntegrationStatus(){
- const ids={serpapi:$('#serpapi-status'),telegram:$('#telegram-integration-status'),webhook:$('#webhook-status')};
+ const ids={serpapi:$('#serpapi-status'),aiHorde:$('#aihorde-status'),telegram:$('#telegram-integration-status'),webhook:$('#webhook-status')};
  for(const el of Object.values(ids)){if(el){el.className='integration-status offline';el.innerHTML='<span class="dot"></span> VERIFICA CONFIGURAZIONE…'}}
  try{
   const response=await fetch('/api/integrations/status',{headers:{'Accept':'application/json'},cache:'no-store'});
@@ -528,6 +547,7 @@ async function loadIntegrationStatus(){
   const inputKey=String($('#serpapi-key')?.value||sessionSerpApiKey||'').trim();
   const rememberedKey=!!read(STORAGE.serpapiKey,'');
   paint(ids.serpapi,!!inputKey||!!integrationsState.serpapi?.configured,rememberedKey?'CHIAVE RICORDATA SU QUESTO BROWSER':inputKey?'CHIAVE DISPONIBILE IN QUESTA SESSIONE':'SERPAPI / GOOGLE SHOPPING');
+  if(ids.aiHorde&&!ids.aiHorde.classList.contains('connected'))paint(ids.aiHorde,!!integrationsState.aiHorde?.configured,'AI HORDE PUBLIC CHAT API');
   paint(ids.telegram,!!integrationsState.telegram?.configured,'TELEGRAM BOT API');
   paint(ids.webhook,!!integrationsState.webhookBot?.configured,'WEBHOOK BOT');
   if(ids.webhook&&integrationsState.webhookBot?.configured&&!integrationsState.webhookBot?.proofReady){ids.webhook.className='integration-status offline';ids.webhook.innerHTML='<span class="dot"></span> CONFIGURATO · MANCA LA FIRMA PRICEPULSE_SIGNING_SECRET';}
@@ -568,6 +588,94 @@ function syncProviderAlert(item,newAlerts){
  // drops further; repeated identical searches do not create another alert.
  if(becamePriceAnomaly||priceDropped)newAlerts.push(item);
 }
+function renderWebSearchResults(results,meta={}){
+ const root=$('#web-search-results');if(!root)return;
+ const rows=Array.isArray(results)?results:[];
+ const summary=`<div class="provider-summary">RICERCA WEB COMPLETATA · ${Number(meta.total??rows.length)} RISULTATI ORGANICI · GOOGLE SEARCH · ${esc(meta.query||'')}</div>`;
+ if(!rows.length){root.innerHTML=summary+'<div class="empty"><strong>Nessun risultato web restituito</strong><span>Controlla la query, la chiave e la quota SerpApi. Nessun risultato è stato simulato.</span></div>';return;}
+ root.innerHTML=summary+rows.map(row=>`<div class="provider-case web-result"><strong>${esc(row.title)}</strong><small>${esc(row.source||row.displayedLink||'Fonte web')}${row.date?' · '+esc(row.date):''}<br>${esc(row.snippet||'Snippet non disponibile.')}</small><div class="provider-actions"><a class="btn btn-secondary btn-small" href="${esc(safeUrl(row.link))}" target="_blank" rel="noopener noreferrer">Apri fonte ↗</a></div></div>`).join('');
+}
+async function runWebSearch(event){
+ event?.preventDefault();
+ const query=$('#web-query')?.value?.trim()||'';
+ if(query.length<3){toast('Inserisci una ricerca di almeno 3 caratteri');$('#web-query')?.focus();return;}
+ const apiKey=String(sessionSerpApiKey||$('#serpapi-key')?.value||'').trim();
+ const button=$('#web-search-button'),root=$('#web-search-results');
+ button.disabled=true;button.textContent='Ricerca…';root.innerHTML='<div class="empty"><strong>Ricerca Google in corso…</strong><span>Recupero risultati web organici reali tramite SerpApi.</span></div>';
+ try{
+  const response=await fetch('/api/providers/serpapi/search',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,mode:'web',...(apiKey?{apiKey}:{})}),cache:'no-store',signal:AbortSignal.timeout(25000)});
+  const payload=await response.json().catch(()=>({}));
+  if(response.status===404)throw new Error('Endpoint non trovato: pubblica tutta la cartella functions su Cloudflare Pages.');
+  if(!response.ok||!payload.ok)throw new Error(payload.message||`Ricerca web non riuscita (HTTP ${response.status}).`);
+  latestWebSearch={query,results:Array.isArray(payload.results)?payload.results:[],checkedAt:payload.checkedAt||now()};
+  renderWebSearchResults(latestWebSearch.results,{query,total:payload.count});
+  if(apiKey){const status=$('#serpapi-status');if(status){status.className='integration-status connected';status.innerHTML='<span class="dot"></span> CHIAVE SESSIONE · RICERCA WEB ESEGUITA';}}
+  toast(`${latestWebSearch.results.length} risultati web reali recuperati`);
+ }catch(error){
+  const message=error?.name==='TimeoutError'?'SerpApi ha impiegato troppo tempo. Riprova.':error instanceof TypeError?'Connessione all’API non riuscita. Verifica rete e deploy Cloudflare Pages.':error?.message||'Errore temporaneo';
+  root.innerHTML=`<div class="finding"><i>!</i><span><b>Ricerca web non completata</b><br>${esc(message)}</span></div>`;toast(message);
+ }finally{button.disabled=false;button.textContent='Cerca sul web';}
+}
+async function loadHordeModels(){
+ const status=$('#aihorde-status'),select=$('#aihorde-model'),button=$('#refresh-aihorde-models');
+ if(status){status.className='integration-status offline';status.innerHTML='<span class="dot"></span> RICERCA MODELLI PUBBLICI…';}
+ if(select)select.innerHTML='<option value="">Caricamento modelli online…</option>';
+ if(button){button.disabled=true;button.textContent='Caricamento…';}
+ try{
+  const response=await fetch('/api/providers/aihorde/models',{headers:{'Accept':'application/json'},cache:'no-store',signal:AbortSignal.timeout(18000)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.ok)throw new Error(data.message||`AI Horde non raggiungibile (HTTP ${response.status}).`);
+  hordeModels=Array.isArray(data.models)?data.models:[];
+  hordeModels.sort((a,b)=>(Number(b.workers)-Number(a.workers))||(Number(a.queued)-Number(b.queued))||a.id.localeCompare(b.id));
+  if(select){
+   if(!hordeModels.length)select.innerHTML='<option value="">Nessun modello con worker online</option>';
+   else select.innerHTML=hordeModels.map((model,index)=>`<option value="${esc(model.id)}">${esc(model.id)} · ${Number(model.workers)} worker · coda ${Number(model.queued)||0}</option>`).join('');
+  }
+  if(status){status.className='integration-status '+(hordeModels.length?'connected':'offline');status.innerHTML=`<span class="dot"></span> ${hordeModels.length?'COLLEGATO':'NESSUN WORKER ONLINE'} · ${hordeModels.length} MODELLI DISPONIBILI${data.anonymous?' · API ANONIMA':''}`;}
+  if(!hordeModels.length)throw new Error('AI Horde risponde, ma al momento non espone modelli con worker online. Riprova ad aggiornare.');
+  return true;
+ }catch(error){
+  hordeModels=[];
+  if(select)select.innerHTML='<option value="">Modelli non disponibili</option>';
+  if(status){status.className='integration-status offline';status.innerHTML=`<span class="dot"></span> ${esc(error.message||'AI Horde non disponibile')}`;}
+  return false;
+ }finally{if(button){button.disabled=false;button.textContent='Aggiorna modelli';}}
+}
+async function runHordeAnalysis(){
+ const button=$('#aihorde-run'),root=$('#aihorde-results');
+ const model=String($('#aihorde-model')?.value||'').trim();
+ const userPrompt=String($('#aihorde-prompt')?.value||'').trim();
+ if(!model){toast('Aggiorna i modelli AI Horde e selezionane uno online');return;}
+ if(userPrompt.length<3){toast('Scrivi prima cosa vuoi analizzare');$('#aihorde-prompt')?.focus();return;}
+ let prompt=userPrompt;
+ if($('#aihorde-use-search')?.checked){
+  if(!latestWebSearch.results.length){toast('Non c’è una ricerca web recente da allegare. Avvia prima una ricerca web oppure disattiva la casella.');return;}
+  const context=latestWebSearch.results.slice(0,8).map((row,index)=>`${index+1}. ${row.title}
+Fonte: ${row.source||row.link}
+URL: ${row.link}
+Data: ${row.date||'non indicata'}
+Snippet: ${row.snippet||'non disponibile'}`).join(String.fromCharCode(10)+String.fromCharCode(10));
+  prompt+=`
+
+RISULTATI WEB REALI — query: ${latestWebSearch.query} — acquisiti: ${latestWebSearch.checkedAt}
+${context}
+
+Usa solo queste informazioni come base e cita le fonti con titolo e URL. Se i risultati non contengono prezzi verificabili, dichiaralo.`;
+ }
+ prompt=prompt.slice(0,7900);
+ button.disabled=true;button.textContent='In coda…';root.innerHTML='<div class="empty"><strong>Richiesta inviata ad AI Horde…</strong><span>Un worker pubblico deve prendere in carico il task. La risposta può richiedere tempo in base alla coda.</span></div>';
+ try{
+  const response=await fetch('/api/providers/aihorde/chat',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({model,prompt}),cache:'no-store',signal:AbortSignal.timeout(70000)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.ok)throw new Error(data.message||`AI Horde non ha completato la richiesta (HTTP ${response.status}).`);
+  root.innerHTML=`<div class="provider-summary">RISPOSTA AI HORDE · ${esc(data.model||model)} · ${data.anonymous?'CHIAVE PUBBLICA ANONIMA':'CHIAVE CONFIGURATA'}</div><div class="provider-case ai-response">${esc(data.text||'')}</div><div class="hint">Risposta generata da worker volontari: verifica direttamente le fonti e i dati prima di prendere decisioni.</div>`;
+  toast('Analisi AI Horde completata');
+ }catch(error){
+  const message=error?.name==='TimeoutError'?'La coda AI Horde non ha risposto entro il limite. Riprova o scegli un altro modello.':error instanceof TypeError?'Connessione ad AI Horde non riuscita.':error?.message||'Errore temporaneo';
+  root.innerHTML=`<div class="finding"><i>!</i><span><b>Analisi non completata</b><br>${esc(message)}</span></div>`;toast(message);
+ }finally{button.disabled=false;button.textContent='Esegui analisi con AI Horde';}
+}
+
 async function runProviderSearch(event){
  event?.preventDefault();
  const query=$('#provider-query')?.value?.trim()||'';
@@ -579,7 +687,7 @@ async function runProviderSearch(event){
  const button=$('#provider-search-button'),root=$('#provider-results');
  button.disabled=true;button.textContent='Ricerca…';root.innerHTML='<div class="empty"><strong>Ricerca Google Shopping avviata…</strong><span>Connessione al motore SerpApi. Attendi la risposta; se la chiave o la quota non sono valide, verrà mostrato l’errore restituito.</span></div>';
  try{
-  const response=await fetch('/api/providers/serpapi/search',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,...(apiKey?{apiKey}:{})}),cache:'no-store',signal:AbortSignal.timeout(25000)});
+  const response=await fetch('/api/providers/serpapi/search',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,mode:'shopping',...(apiKey?{apiKey}:{})}),cache:'no-store',signal:AbortSignal.timeout(25000)});
   const payload=await response.json().catch(()=>({}));
   if(response.status===404)throw new Error('Endpoint di ricerca non trovato (404). Pubblica tutta la cartella del progetto su Cloudflare Pages, mantenendo functions/ nella root e public/ come output directory.');
   if(!response.ok||!payload.ok)throw new Error(payload.message||`Ricerca provider non riuscita (HTTP ${response.status}).`);
@@ -633,11 +741,11 @@ $('#serpapi-remember-key').addEventListener('change',e=>{if(!e.target.checked){t
 $('#serpapi-key-save').addEventListener('click',saveSerpApiKey);
 $('#serpapi-key-toggle').addEventListener('click',()=>{const input=$('#serpapi-key'),button=$('#serpapi-key-toggle');const show=input.type==='password';input.type=show?'text':'password';button.textContent=show?'Nascondi':'Mostra'});
 $('#serpapi-key-clear').addEventListener('click',clearSerpApiKey);
-$('#provider-search-form').addEventListener('submit',runProviderSearch);$('#integration-telegram-test').addEventListener('click',sendTelegramIntegrationTest);$('#integration-webhook-test').addEventListener('click',sendWebhookTest);$('#refresh-integrations').addEventListener('click',loadIntegrationStatus);$('#integration-telegram-enabled').addEventListener('change',e=>{settings.telegramEnabled=e.target.checked;persist();const t=$('#telegram-enabled');if(t)t.checked=settings.telegramEnabled;toast(settings.telegramEnabled?'Avvisi Telegram attivati':'Avvisi Telegram disattivati')});$('#integration-webhook-enabled').addEventListener('change',e=>{settings.webhookEnabled=e.target.checked;persist();const t=$('#webhook-enabled');if(t)t.checked=settings.webhookEnabled;toast(settings.webhookEnabled?'Webhook bot attivato':'Webhook bot disattivato')});$('#open-settings').addEventListener('click',openSettings);$('#settings-shortcut').addEventListener('click',openSettings);$('#open-rules').addEventListener('click',openRules);$('#menu-toggle').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
+$('#provider-search-form').addEventListener('submit',runProviderSearch);$('#web-search-form').addEventListener('submit',runWebSearch);$('#refresh-aihorde-models').addEventListener('click',loadHordeModels);$('#aihorde-run').addEventListener('click',runHordeAnalysis);$('#integration-telegram-test').addEventListener('click',sendTelegramIntegrationTest);$('#integration-webhook-test').addEventListener('click',sendWebhookTest);$('#refresh-integrations').addEventListener('click',loadIntegrationStatus);$('#integration-telegram-enabled').addEventListener('change',e=>{settings.telegramEnabled=e.target.checked;persist();const t=$('#telegram-enabled');if(t)t.checked=settings.telegramEnabled;toast(settings.telegramEnabled?'Avvisi Telegram attivati':'Avvisi Telegram disattivati')});$('#integration-webhook-enabled').addEventListener('change',e=>{settings.webhookEnabled=e.target.checked;persist();const t=$('#webhook-enabled');if(t)t.checked=settings.webhookEnabled;toast(settings.webhookEnabled?'Webhook bot attivato':'Webhook bot disattivato')});$('#open-settings').addEventListener('click',openSettings);$('#settings-shortcut').addEventListener('click',openSettings);$('#open-rules').addEventListener('click',openRules);$('#menu-toggle').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
 $('#export-data').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'FogLabs PricePulse Richard Edition',exportedAt:now(),alerts,saved,settings,scanHistory,scanCount,notified,webhookNotified},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='foglabs-pricepulse-local-data.json';a.click();URL.revokeObjectURL(a.href);toast('Esportazione preparata')});
 // Restore the explicitly remembered provider key on this browser, then render.
 initializeSerpApiKey();
-render();checkLiveEngine();loadIntegrationStatus();
+render();checkLiveEngine();loadIntegrationStatus();loadHordeModels();
 })();
 </script>
 </body>

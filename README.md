@@ -1,10 +1,10 @@
-# FOGLABS · PRICEPULSE RICHARD EDITION 3.5.2
+# FOGLABS · PRICEPULSE RICHARD EDITION 3.6.0
 
-**Mac-inspired lime/black intelligence dashboard + real price history chart + live scanner + SerpApi, Telegram and bot webhooks.**
+**Mac-inspired lime/black intelligence dashboard + real price history chart + live scanner + Google Search/Shopping via SerpApi + public AI Horde + Telegram and bot webhooks.**
 
 PricePulse does not preload sample products. The feed starts empty and only receives cases created from live marketplace pages or an explicitly configured real provider.
 
-## Richard Edition 3.5.2 identity, memory and product charts
+## Richard Edition 3.6.0 · live search and AI Horde integration
 
 - Black macOS-inspired interface with deep, slow-moving lime/green ambient shading, translucent panels and a compact icon rail.
 - Pill navigation for Dashboard, Scanner, Watchlist and API & Bot; the original sidebar controls remain available.
@@ -25,7 +25,9 @@ PricePulse does not preload sample products. The feed starts empty and only rece
 - Compares matching listings using product SKU/GTIN/MPN or normalized title and the same currency. If there are insufficient peers, it may use a recent local observation for the same product. Without a reliable reference it does not invent a market price.
 - Scans available description text for warning signs: off-platform payments, bank transfers, gift cards/crypto, deposits, attempts to move the conversation to messaging apps, counterfeit language, unclear returns/warranty and artificial urgency.
 - Keeps watchlist, price history and detection rules in browser LocalStorage.
-- **Optional SerpApi Google Shopping connector:** keyword search through the SerpApi server API. Only comparable listings with a meaningful reference can become price anomaly cases; ordinary products are not added to the main anomaly feed.
+- **Optional SerpApi Google Search connector:** real Google organic web results with titles, snippets, source URLs and dates where Google exposes them. These results remain separate from verified price data.
+- **Optional SerpApi Google Shopping connector:** real product-offer search through the same SerpApi key. Only comparable listings with a meaningful reference can become price anomaly cases; ordinary products are not added to the main anomaly feed.
+- **Public AI Horde assistant:** reads the live list of online chat models and sends an analysis request through the official OpenAI-compatible public chat front. It uses the public anonymous key by default; `HORDE_API_KEY` is optional.
 - **Optional Telegram bot:** sends price-anomaly alerts after scans, with duplicate suppression.
 - **Optional custom JSON bot webhook:** sends the same event format to an HTTPS endpoint that you control. Supports an optional Bearer token.
 
@@ -45,7 +47,8 @@ In Cloudflare Pages open **Workers & Pages → your Pages project → Settings �
 
 | Secret name | Required for | Description |
 |---|---|---|
-| `SERPAPI_API_KEY` | SerpApi keyword search | Optional server-side fallback if you do not enter a key in the app. |
+| `SERPAPI_API_KEY` | Google Search and Google Shopping | Optional server-side fallback if you do not enter a key in the app. |
+| `HORDE_API_KEY` | AI Horde chat | Optional registered AI Horde key. When absent or empty, PricePulse uses the public anonymous key `0000000000`. |
 | `TELEGRAM_BOT_TOKEN` | Telegram | Token created for your Telegram bot. Optional. |
 | `TELEGRAM_CHAT_ID` | Telegram | Numeric destination chat ID. Optional. |
 | `BOT_WEBHOOK_URL` | Generic bot | Your HTTPS JSON webhook endpoint. Optional. |
@@ -54,15 +57,27 @@ In Cloudflare Pages open **Workers & Pages → your Pages project → Settings �
 
 Do not use the example names as literal values. Never share real keys or bot tokens in chat or screenshots.
 
-## SerpApi / Google Shopping
+## SerpApi / Google Search and Shopping
 
-1. Create a SerpApi account and obtain your API key from the provider dashboard.
+1. Obtain a SerpApi API key from the provider dashboard.
 2. Publish the entire project on **Cloudflare Pages** (not GitHub Pages) so the `/api/providers/serpapi/search` Function is available.
-3. Open PricePulse → **Integrazioni API & Bot** and paste the key into **La tua API key SerpApi**. The key can be saved on this browser with the explicit remember checkbox, or you can leave it empty and configure `SERPAPI_API_KEY` as an encrypted Cloudflare Secret instead.
-4. Enter a model name with at least three characters and press **Cerca offerte**. The result area reports how many real Shopping offers were returned, how many were comparable, and whether any verified anomaly crossed the configured threshold. Ordinary products are not added to the main anomaly feed.
-5. If the search returns HTTP 404, publish the full repository with `functions/` at the project root and `public/` as the Pages output directory. If it returns 503, enter a key or configure the server Secret. HTTP 429 usually means the provider's quota/limit was reached; an authentication error means the key was rejected.
+3. Open PricePulse → **Integrazioni API & Bot** and paste the key into **La tua API key SerpApi**. The key can be used only for the current session, explicitly remembered in this browser, or configured as the encrypted Cloudflare Secret `SERPAPI_API_KEY`.
+4. Use **Ricerca web reale** for ordinary Google organic results (titles, source URLs, snippets and publication dates when exposed by Google). These are research sources, not verified prices.
+5. Use **Confronta offerte prodotto** for Google Shopping. The result area reports how many real offers were returned, how many were comparable, and whether any verified anomaly crossed the configured threshold. Ordinary products are not added to the main anomaly feed.
+6. If the search returns HTTP 404, publish the full repository with `functions/` at the project root and `public/` as the Pages output directory. HTTP 503 means the key is missing or the provider is unavailable; HTTP 429 usually means the provider quota/limit was reached.
 
-The backend calls SerpApi's Google Shopping engine with `gl=it` and `hl=it`. Comparisons use matching Google product identifiers and an exact normalized-title fallback; unrelated or insufficiently matched listings do not become price-error alerts. SerpApi is a third-party provider: its plans, monthly quota, terms and possible charges are set by SerpApi and may change. The direct page scanner continues to work if the SerpApi key is missing or its quota is exhausted.
+The backend calls SerpApi's `google` engine for organic results and `google_shopping` for product offers, both with `gl=it` and `hl=it`. Shopping comparisons use matching Google product identifiers and an exact normalized-title fallback; unrelated or insufficiently matched listings do not become price-error alerts. SerpApi is a third-party provider: its plans, monthly quota, terms and possible charges are set by SerpApi and may change. The direct page scanner continues to work if the SerpApi key is missing or its quota is exhausted.
+
+## AI Horde public API / assistant
+
+- PricePulse calls the public OpenAI-compatible chat front at `https://oai.aihorde.net/v1` through two Cloudflare Functions: `GET /api/providers/aihorde/models` and `POST /api/providers/aihorde/chat`.
+- The model list is live: only models with online chat workers are shown. Worker availability, model context limits and queue length can change at any time.
+- No account or API key is required for public anonymous mode. When `HORDE_API_KEY` is absent, the backend sends the documented anonymous key `0000000000`.
+- Anonymous requests have lower queue priority and share a common anonymous queue/limit. Responses can therefore be slower, queued, or temporarily rejected with HTTP 429. Refresh the model list and retry, or select a different online model.
+- A personal key is optional. Configure it as an encrypted Cloudflare Pages Secret named `HORDE_API_KEY`; do not put it in the frontend or commit it to Git.
+- The AI assistant can include up to eight results from the latest Google organic search. It receives the titles, source URLs, dates and snippets to summarize them. It does not independently verify the pages and does not convert an AI-generated estimate into an actual observed price.
+
+Official references: AI Horde's [OpenAI-compatible chat front](https://oai.aihorde.net/docs), [chat-completion guide](https://haidra-org.github.io/AI-Horde/how-to/send_chat_completions/) and [public model list](https://oai.aihorde.net/v1/models).
 
 ## Telegram bot
 
@@ -120,7 +135,8 @@ GitHub Pages can host the static interface only; it cannot execute the included 
 ## Important limits
 
 - Direct scanning is still manual: paste real listing URLs. The app does not discover every new listing on every marketplace automatically.
-- Google Shopping search requires your SerpApi key (remembered on this browser, entered for the current session, or configured as a Cloudflare Secret). The provider may have usage quotas or costs.
+- Google organic search and Google Shopping require a SerpApi key (remembered on this browser, entered for the current session, or configured as a Cloudflare Secret). The provider may have usage quotas or costs.
+- AI Horde works with the documented public anonymous key by default; the shared anonymous queue can be slow or temporarily full. A configured personal key may improve queue priority.
 - Google Shopping result snippets are not full listing descriptions. For scam checks, use the direct page scanner where a supported marketplace link is available.
 - Some stores block automatic page reading or omit structured metadata. PricePulse does not bypass CAPTCHAs/anti-bot controls and does not invent missing fields.
 - A price anomaly requires a comparable reference. A shop's struck-through “old price” alone is not treated as proof of a pricing error.
@@ -133,6 +149,8 @@ Opening `index.html` directly is only a static UI preview; searches cannot run f
 
 ```dotenv
 SERPAPI_API_KEY="your-serpapi-key"
+# Optional. Leave empty to use AI Horde public anonymous access.
+HORDE_API_KEY=""
 TELEGRAM_BOT_TOKEN="your-telegram-bot-token"
 TELEGRAM_CHAT_ID="your-chat-id"
 BOT_WEBHOOK_URL="https://your-webhook.example/pricepulse"
@@ -159,6 +177,8 @@ pricepulse/
 │   ├── api/inspect.js
 │   ├── api/integrations/status.js
 │   ├── api/providers/serpapi/search.js
+│   ├── api/providers/aihorde/models.js
+│   ├── api/providers/aihorde/chat.js
 │   ├── api/telegram/
 │   ├── api/bot/webhook/
 │   └── _shared/

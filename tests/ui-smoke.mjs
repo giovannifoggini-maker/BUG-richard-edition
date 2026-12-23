@@ -13,6 +13,11 @@ for (const id of [
   'serpapi-key-clear',
   'history-product-select',
   'price-history-chart',
+  'web-search-form',
+  'web-search-results',
+  'aihorde-model',
+  'aihorde-prompt',
+  'aihorde-run',
 ]) {
   assert.ok(html.includes(`id="${id}"`), `Missing UI control: ${id}`);
 }
@@ -24,7 +29,10 @@ assert.ok(html.includes('function clearSerpApiKey()'), 'API key clear function m
 assert.ok(html.includes('function buildProductHistory(x)'), 'Selected-product history chart missing');
 assert.ok(html.includes('historyKey:key'), 'Direct page scan does not attach a product history key');
 assert.ok(html.includes('scanHistory.push({key:historyKey'), 'Provider observations are not recorded for product history');
-assert.ok(html.includes('RICHARD EDITION · v3.5.2 MAC GLOW'), 'FogLabs Richard Edition branding/version missing');
+assert.ok(html.includes('RICHARD EDITION · v3.6.0 MAC GLOW'), 'FogLabs Richard Edition branding/version missing');
+assert.ok(html.includes("mode:'web'"), 'Google organic web search mode missing');
+assert.ok(html.includes('function loadHordeModels()'), 'AI Horde public model manager missing');
+assert.ok(html.includes('function runHordeAnalysis()'), 'AI Horde analysis handler missing');
 assert.ok(html.includes('href="./favicon.svg"'), 'Favicon is not linked');
 
 console.log('PricePulse UI smoke tests: API memory controls, FogLabs branding, favicon and product history chart OK');

@@ -7,10 +7,11 @@ export async function onRequestGet({ env }) {
     ok: true,
     integrations: {
       pageScanner: { configured: true, label: "Lettura pagine supportate" },
-      serpapi: { configured: Boolean(env?.SERPAPI_API_KEY), label: "Google Shopping tramite SerpApi" },
+      serpapi: { configured: Boolean(env?.SERPAPI_API_KEY), label: "Google Search e Google Shopping tramite SerpApi" },
+      aiHorde: { configured: true, anonymous: !env?.HORDE_API_KEY, label: "AI Horde public chat API" },
       telegram: { configured: telegramConfigured(env), label: "Telegram Bot API" },
       webhookBot: { configured: webhookConfigured(env), label: "Webhook bot personalizzato", proofReady },
     },
-    secretHandling: "I Secret server-side non vengono restituiti al browser. SerpApi accetta anche una chiave inviata per una singola richiesta, senza persistenza lato app.",
+    secretHandling: "I Secret server-side non vengono restituiti al browser. SerpApi accetta anche una chiave inviata per una singola richiesta, senza persistenza lato app. AI Horde usa la chiave pubblica anonima quando HORDE_API_KEY non è configurata.",
   });
 }

@@ -45,7 +45,7 @@ assert.match(parsed.description, /bonifico fuori piattaforma/);
 const frontendHtml = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
 assert.match(frontendHtml, /id="serpapi-key" type="password"/);
 assert.match(frontendHtml, /id="provider-search-form"/);
-assert.match(frontendHtml, /JSON\.stringify\(\{query,\.\.\.\(apiKey\?\{apiKey\}:\{\}\)\}\)/);
+assert.match(frontendHtml, /JSON\.stringify\(\{query,mode:'shopping',\.\.\.\(apiKey\?\{apiKey\}:\{\}\)\}\)/);
 assert.match(frontendHtml, /sessionSerpApiKey/);
 assert.doesNotMatch(frontendHtml, /write\([^;]*sessionSerpApiKey/);
 
@@ -243,6 +243,8 @@ const integrationStatusResponse = await integrationStatus({ env: {
 } });
 const integrationStatusJson = await integrationStatusResponse.json();
 assert.equal(integrationStatusJson.integrations.serpapi.configured, true);
+assert.equal(integrationStatusJson.integrations.aiHorde.configured, true);
+assert.equal(integrationStatusJson.integrations.aiHorde.anonymous, true);
 assert.equal(integrationStatusJson.integrations.telegram.configured, true);
 assert.equal(integrationStatusJson.integrations.webhookBot.configured, false);
 assert.equal(JSON.stringify(integrationStatusJson).includes('test-serpapi-secret'), false);
@@ -280,6 +282,76 @@ assert.match(serpRequestUrl, /engine=google_shopping/);
 assert.match(serpRequestUrl, /api_key=session-entered-serp-key/);
 assert.equal(JSON.stringify(serpSearchJson).includes('session-entered-serp-key'), false);
 assert.equal(typeof serpSearchJson.results[0].notificationProof, 'string');
+
+// The same SerpApi connector also performs an independent Google organic web search.
+let organicSearchCalled = false;
+globalThis.fetch = async (url) => {
+  const parsedUrl = new URL(String(url));
+  organicSearchCalled = parsedUrl.searchParams.get('engine') === 'google';
+  return new Response(JSON.stringify({ organic_results: [
+    { position: 1, title: 'Prezzo prodotto - Fonte A', link: 'https://shop.example.test/prodotto', snippet: 'Prezzo mostrato nella pagina.', displayed_link: 'shop.example.test' },
+    { position: 2, title: 'Recensione prodotto - Fonte B', link: 'https://review.example.test/test', snippet: 'Recensione del prodotto.' },
+  ] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+};
+const organicResponse = await serpApiSearch({
+  request: new Request('https://pricepulse.test/api/providers/serpapi/search', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://pricepulse.test' },
+    body: JSON.stringify({ query: 'prezzo prodotto', mode: 'web', apiKey: 'session-entered-serp-key' }),
+  }), env: serpApiEnv,
+});
+const organicJson = await organicResponse.json();
+assert.equal(organicResponse.status, 200);
+assert.equal(organicSearchCalled, true);
+assert.equal(organicJson.mode, 'web');
+assert.equal(organicJson.count, 2);
+assert.equal(organicJson.results[0].link, 'https://shop.example.test/prodotto');
+
+// AI Horde model discovery uses the public anonymous API key by default.
+const { onRequestGet: hordeModels } = await import('../functions/api/providers/aihorde/models.js');
+globalThis.fetch = async (url, options = {}) => {
+  assert.match(String(url), /oai\.aihorde\.net\/v1\/models/);
+  assert.equal(options.headers.Authorization, 'Bearer 0000000000');
+  return new Response(JSON.stringify({ data: [
+    { id: 'public/model-a', x_horde: { workers: 2, queued: 4 }, top_provider: { max_completion_tokens: 512 }, context_length: 4096 },
+    { id: 'offline/model', x_horde: { workers: 0, queued: 0 }, top_provider: { max_completion_tokens: 512 }, context_length: 4096 },
+  ] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+};
+const hordeModelsResponse = await hordeModels({ request: new Request('https://pricepulse.test/api/providers/aihorde/models'), env: {} });
+const hordeModelsJson = await hordeModelsResponse.json();
+assert.equal(hordeModelsResponse.status, 200);
+assert.equal(hordeModelsJson.anonymous, true);
+assert.equal(hordeModelsJson.count, 1);
+assert.equal(hordeModelsJson.models[0].id, 'public/model-a');
+
+// AI Horde chat sends a bounded prompt to the public OpenAI-compatible front.
+const { onRequestPost: hordeChat } = await import('../functions/api/providers/aihorde/chat.js');
+let hordeChatPayload;
+globalThis.fetch = async (url, options = {}) => {
+  assert.match(String(url), /oai\.aihorde\.net\/v1\/chat\/completions/);
+  assert.equal(options.headers.Authorization, 'Bearer 0000000000');
+  hordeChatPayload = JSON.parse(options.body);
+  return new Response(JSON.stringify({ model: 'public/model-a', choices: [{ message: { content: 'Analisi completata.' } }], usage: { prompt_tokens: 20, completion_tokens: 10, total_tokens: 30 } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+};
+const hordeChatResponse = await hordeChat({
+  request: new Request('https://pricepulse.test/api/providers/aihorde/chat', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://pricepulse.test' },
+    body: JSON.stringify({ model: 'public/model-a', prompt: 'Analizza questi risultati web.' }),
+  }), env: {},
+});
+const hordeChatJson = await hordeChatResponse.json();
+assert.equal(hordeChatResponse.status, 200);
+assert.equal(hordeChatJson.text, 'Analisi completata.');
+assert.equal(hordeChatJson.anonymous, true);
+assert.equal(hordeChatPayload.model, 'public/model-a');
+assert.equal(hordeChatPayload.max_tokens, 512);
+// Restore the Shopping response fixture for the Secret-fallback regression below.
+globalThis.fetch = async (url) => {
+  serpRequestUrl = String(url);
+  return new Response(JSON.stringify({ shopping_results: [
+    { product_id: 'same-model-id', title: 'Sony Headphones WH-1000XM5', extracted_price: 199.9, price: '199,90 €', source: 'Amazon.it', product_link: 'https://www.amazon.it/dp/B000000001', snippet: 'Cuffie wireless' },
+    { product_id: 'same-model-id', title: 'Sony Headphones WH-1000XM5', extracted_price: 249.9, price: '249,90 €', source: 'eBay.it', product_link: 'https://www.ebay.it/itm/123456789', snippet: 'Cuffie wireless' },
+  ] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+};
 // A Cloudflare Secret remains a working fallback when the request has no key.
 serpApiEnv.SERPAPI_API_KEY = 'private-test-serp-key';
 const serpSecretFallbackResponse = await serpApiSearch({
