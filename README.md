@@ -1,92 +1,124 @@
-# FogLabs Deal Radar
+# FogLabs Deal Radar — Cloudflare Edition
 
-Worker serverless che raccoglie offerte da feed RSS/XML autorizzati, conserva uno storico in Cloudflare KV, chiede un breve giudizio ad AI Horde e invia Cards v2 a Google Chat.
+Versione single-Worker pensata per essere configurata dal Dashboard Cloudflare, senza Node.js, npm, GitHub o pipeline esterne.
 
-## Limiti e correttezza dei dati
+## Cosa contiene
 
-- Non esegue scraping HTML, non risolve CAPTCHA e non aggira sistemi anti-bot.
-- Accetta feed RSS/Atom pubblici inseriti in `RSS_FEEDS`.
-- Il parser prova a ricavare due prezzi da titolo/descrizione; se non trova entrambi, non dichiara uno sconto. I feed hanno formati differenti: verificare i risultati delle fonti scelte.
-- Lo storico è reale dal primo rilevamento in poi. Non è uno storico di mercato retroattivo.
-- Cloudflare KV è eventualmente consistente: è adatto a questo prototipo, ma non è un database transazionale.
-- AI Horde è asincrono e non garantisce una risposta entro pochi secondi. Il Worker esegue due controlli brevi e usa un testo prudente di fallback.
-- QuickChart genera il grafico tramite URL esterno: il PNG è renderizzato da Google Chat, non archiviato in KV.
+- Un solo script Worker in `src/index.js` (dashboard HTML + API nello stesso file).
+- Database Cloudflare D1: prodotti, prezzi storici, provider AI, impostazioni, coda AI Horde, report.
+- Slot AI Horde già preconfigurato con API pubblica anonima `0000000000`.
+- Slot per Cloudflare Workers AI (richiede binding `AI`) e provider compatibili OpenAI (`/chat/completions`). Puoi aggiungere più slot e ordinarli con la priorità.
+- API key e webhook cifrati con AES-GCM prima del salvataggio D1. La chiave di cifratura è derivata dal secret `DASHBOARD_PASSWORD`.
+- Fallback tra provider attivi, ordinati per priorità.
+- Configurazione di feed RSS/Atom, parole chiave, sconto minimo e webhook Google Chat dalla dashboard.
+- Cron ogni minuto, compatibile con la granularità ordinaria dei Cron Triggers.
 
-## Requisiti
+## Setup esclusivamente dal Dashboard Cloudflare
 
-Node.js 20+ e account Cloudflare con Workers e KV.
+### 1. Crea il Worker
 
-## Setup
+1. Apri Cloudflare Dashboard → **Workers & Pages**.
+2. Seleziona **Create application** → **Start with Hello World**.
+3. Dai il nome `foglabs-deal-radar` e crea il Worker.
+4. Apri **Edit Code**.
+5. Nel pacchetto apri `src/index.js`, copia tutto il contenuto e sostituisci lo script Hello World nell'editor.
+6. Seleziona **Deploy**.
 
-1. `npm install`
-2. Crea un namespace: `npx wrangler kv namespace create DEALS_KV`
-3. Copia l'ID restituito in `wrangler.toml`, al posto di `INSERISCI_KV_NAMESPACE_ID`.
-4. Configura i feed RSS pubblici nella variabile `RSS_FEEDS`, separati da virgola.
-5. Crea un webhook incoming di Google Chat e salva l'URL come secret:
-   `npx wrangler secret put GOOGLE_CHAT_WEBHOOK_URL`
-6. Salva la chiave AI Horde:
-   `npx wrangler secret put AI_HORDE_API_KEY`
-   Se non hai una chiave, il codice usa la chiave anonima `0000000000`.
-7. Imposta il token per gli endpoint manuali:
-   `npx wrangler secret put MANUAL_RUN_TOKEN`
-8. Pubblica: `npx wrangler deploy`
+Il pannello HTML è già incorporato nel file Worker: non devi caricare una cartella `public` separata.
 
-Il Cron `*/30 * * * *` esegue il Worker ogni 30 minuti (UTC). Le modifiche ai Cron possono richiedere alcuni minuti per propagarsi.
+### 2. Crea D1 e collega il binding
 
-## Variabili
+1. In Cloudflare Dashboard apri **Storage & Databases → D1 SQL Database**.
+2. Seleziona **Create database** e chiamalo `foglabs-deal-radar`.
+3. Apri il Worker → **Settings → Bindings → Add binding**.
+4. Scegli **D1 database**.
+5. Imposta il variable name esattamente su `DB` e seleziona il database appena creato.
+6. Salva e ridistribuisci se richiesto.
 
-- `KEYWORDS`: parole separate da virgola. Se vuota, nessun filtro testuale.
-- `MIN_DISCOUNT`: sconto minimo percentuale richiesto.
-- `RSS_FEEDS`: URL RSS/Atom separati da virgola.
-- `MAX_FEED_ITEMS`: massimo elementi letti per feed.
-- `HISTORY_LIMIT`: campioni conservati per prodotto.
-- `AI_HORDE_ENABLED`: `true` o `false`.
-- `AI_HORDE_MODEL`: riservata per estensioni future; il modello non è forzato nella richiesta.
+Le tabelle vengono create automaticamente dal Worker al primo accesso API. Non devi incollare SQL nella console D1.
 
-## Test
+### 3. Imposta la password amministratore
 
-Avvio locale: `npm run dev`
+1. Apri Worker → **Settings → Variables and Secrets**.
+2. Aggiungi una variabile di tipo **Secret**.
+3. Nome: `DASHBOARD_PASSWORD`.
+4. Valore: scegli una password lunga e non riutilizzata.
+5. Salva e ridistribuisci il Worker.
 
-In un altro terminale, simula il Cron:
-`curl "http://localhost:8787/cdn-cgi/local/scheduled?cron=*/30+*+*+*+*"`
+Questa password protegge la dashboard e deriva la chiave AES-GCM usata per cifrare le credenziali salvate in D1. Non cambiarla dopo aver salvato API key e webhook, a meno che tu non sia pronto a reinserire tutte le credenziali.
 
-Oppure chiama `/run` con `Authorization: Bearer IL_TUO_TOKEN` dopo aver configurato `.dev.vars`.
+### 4. Attiva il Cron
 
-## GitHub Actions
+1. Apri Worker → **Settings → Triggers**.
+2. Nella sezione **Cron Triggers** aggiungi `* * * * *`.
+3. Salva.
 
-Crea i repository secrets:
-- `CLOUDFLARE_API_TOKEN`: token Cloudflare con permesso Workers Scripts:Edit e accesso all'account corretto.
-- `CLOUDFLARE_ACCOUNT_ID`: ID account Cloudflare.
+Cloudflare Cron non esegue scansioni ogni 30 secondi: la granularità ordinaria è un minuto. L'analisi AI Horde è asincrona e viene controllata a intervalli successivi, senza tenere una singola esecuzione in attesa per molto tempo.
 
-Il push su `main` esegue il deploy. La configurazione `wrangler.toml` resta la fonte di verità per KV e Cron.
+### 5. Facoltativo: binding Cloudflare Workers AI
 
-## Feed RSS
+Per usare anche il provider Cloudflare AI:
 
-Usa esclusivamente URL di feed documentati dal sito/aggregatore o feed di ricerca che il servizio espone ufficialmente. Alcuni aggregatori cambiano o disabilitano i feed; verifica ogni URL nel browser e controlla che restituisca XML RSS/Atom.
+1. Apri Worker → **Settings → Bindings → Add binding**.
+2. Seleziona **Workers AI** e usa il nome `AI`.
+3. Salva il binding.
+4. Dalla dashboard Deal Radar crea/attiva uno slot **Cloudflare Workers AI**, specificando il model ID disponibile nel tuo account.
 
-Possibili punti di partenza:
-- Pepper Italia / community offerte: https://www.pepper.it/
-- Dealabs (Francia): https://www.dealabs.com/
-- RSSHub (solo route pubbliche e consentite; servizio comunitario, non ufficiale): https://docs.rsshub.app/
-- eBay: controlla nelle impostazioni/strumenti della ricerca se è disponibile l'esportazione RSS per la specifica ricerca e paese. L'interfaccia e la disponibilità possono cambiare.
+AI Horde resta già configurata e non richiede questo binding.
 
-Non presumere che Amazon, MediaWorld o Unieuro offrano un feed RSS ufficiale per ogni categoria. Se non esiste un feed autorizzato, non aggiungere endpoint inventati. Per eBay su scala maggiore, integrare in un secondo momento la Browse API ufficiale con credenziali sviluppatore e OAuth.
+### 6. Configura tutto dalla dashboard
 
-## Google Chat
+Apri l'indirizzo `https://NOME-WORKER.ACCOUNT.workers.dev`.
 
-Il webhook deve essere creato in uno spazio Google Chat tramite la gestione delle app/webhook dello spazio. Conserva l'URL come secret: chiunque lo possieda può pubblicare messaggi nello spazio.
+1. Accedi con `DASHBOARD_PASSWORD`.
+2. In **Provider IA**, AI Horde è già presente. Puoi aggiungere slot Cloudflare Workers AI o API compatibili OpenAI.
+3. Imposta le priorità: 1 viene provato prima di 2, poi 3 e così via.
+4. In **Fonti & Chat**, inserisci uno o più URL RSS/Atom HTTPS, uno per riga.
+5. Imposta le parole chiave e la percentuale minima di sconto.
+6. Incolla il webhook Google Chat (solo dominio `chat.googleapis.com`). Il valore viene cifrato in D1.
+7. Premi **Avvia controllo** per un test manuale.
 
-## Struttura
+## Slot AI disponibili
 
-- `src/index.js`: Worker, Cron, API manuali e orchestrazione.
-- `src/sources.js`: fetch RSS, parsing e filtri.
-- `src/aiHorde.js`: invio e polling AI Horde.
-- `src/googleChat.js`: Cards v2 e URL QuickChart.
-- `.github/workflows/deploy.yml`: CI/CD.
+- **AI Horde**: pubblico, già presente, chiave anonima `0000000000` se non viene aggiunta una chiave personale. Le richieste anonime hanno priorità bassa e possono ricevere HTTP 429 se la coda anonima è piena.
+- **Cloudflare Workers AI**: usa il binding `AI`, nessuna API key da salvare nell'app. I model ID disponibili e gli eventuali limiti dipendono dall'account Cloudflare.
+- **API compatibile OpenAI**: URL base HTTPS, model ID e API key opzionale/necessaria secondo il provider. Il Worker aggiunge `/chat/completions` se non è già presente.
 
+I provider sincroni vengono provati in ordine di priorità. AI Horde usa invio asincrono e polling tra invocazioni Cron. Se il job fallisce o resta in coda oltre la finestra prevista, il sistema prova i provider sincroni successivi e infine usa un verdetto prudente basato sui dati.
 
-## Dashboard Macintosh pixel-inspired
+## Note importanti sui prezzi
 
-La dashboard statica si trova in `public/index.html` ed è servita dal binding Assets di Cloudflare Workers.
-Aggiunge una UI desktop retro-Mac, con texture pixel, finestre, statistiche, ricerca e filtri.
-L'endpoint pubblico `/api/deals` espone soltanto le offerte salvate e l'ultimo report, senza token o segreti.
+- Il Worker non aggira CAPTCHA né esegue scraping HTML aggressivo: usa solo feed RSS/Atom HTTPS inseriti dall'amministratore.
+- Amazon, eBay, MediaWorld e Unieuro non garantiscono un feed universale per ogni ricerca. Inserisci solo feed realmente pubblici e autorizzati. Per fonti senza feed, in seguito si potrà aggiungere un connettore API ufficiale.
+- Gli sconti sono filtrati solo quando il feed contiene un prezzo attuale e un prezzo precedente leggibili. Un prezzo dichiarato dal feed non prova da solo il minimo storico.
+- Lo storico è effettivo dal primo rilevamento salvato da D1; non è ricostruito a ritroso.
+- AI Horde valuta le offerte che il Worker ha trovato: non è un motore di ricerca prodotti autonomo.
+- Le chiamate anonime AI Horde possono essere lente o rifiutate per saturazione. In tal caso viene tentato il fallback configurato.
+- Il grafico PNG nei messaggi Google Chat usa QuickChart come renderer pubblico; il grafico della dashboard è generato localmente dal browser con i dati D1.
+
+## Endpoint
+
+- `/` dashboard Macintosh
+- `/api/health` stato tecnico D1/Worker
+- `/api/session` stato login
+- `/api/providers` lettura/salvataggio provider (autenticato)
+- `/api/providers/test` prova un provider (autenticato)
+- `/api/chat/test` prova il webhook (autenticato)
+- `/api/settings` lettura/salvataggio fonti e webhook (autenticato)
+- `/api/deals` offerte e storico (autenticato)
+- `/api/run-now` controllo manuale (autenticato)
+- `/api/status` ultimo report (autenticato)
+
+## Protezione delle credenziali
+
+Le API key dei provider e il webhook Google Chat non vengono mai restituiti al browser. Sono cifrati AES-GCM lato Worker prima di essere scritti in D1. La chiave AES è derivata dal secret `DASHBOARD_PASSWORD`. La dashboard usa cookie di sessione HttpOnly, Secure e SameSite=Strict e un limite ai tentativi di login.
+
+Non esporre la password amministratore e non condividere il webhook Google Chat.
+
+## Limiti del piano gratuito e comportamento AI Horde
+
+Il codice limita il lavoro per esecuzione (massimo 5 feed, parsing RSS limitato, massimo 20 prodotti storicizzati per passaggio, massimo 3 offerte candidate e un job AI Horde anonimo pendente per volta). I limiti Workers Free possono comunque fermare una scansione che supera i 10 ms di CPU: se accade, riduci numero/dimensione dei feed o frequenza delle operazioni.
+
+AI Horde usa il protocollo asincrono nativo: il Worker invia un job e controlla lo stato alle esecuzioni Cron successive. L'anonimo `0000000000` ha priorità di coda inferiore e condivide i limiti di concorrenza con gli altri utenti anonimi; il fallback evita di lasciare una notifica bloccata all'infinito.
+
+Workers AI è un provider Cloudflare opzionale, ma le chiamate modello sono soggette alle quote e alle condizioni di utilizzo del tuo account Cloudflare; non è promessa una quantità illimitata gratuita.
