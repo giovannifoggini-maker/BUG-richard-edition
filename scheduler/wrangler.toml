@@ -1,0 +1,9 @@
+name = "foglabs-deal-radar-scheduler"
+main = "index.js"
+compatibility_date = "2026-12-24"
+
+[vars]
+PAGES_CRON_URL = "https://INSERISCI-IL-DOMINIO.pages.dev/api/deal-radar/cron/run"
+
+[triggers]
+crons = ["* * * * *"]

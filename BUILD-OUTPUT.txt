@@ -1,0 +1,2 @@
+Cloudflare Pages build output directory: public
+Non serve una cartella bin: public contiene i file statici pubblicati.
