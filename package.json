@@ -1,9 +1,13 @@
 {
-  "name": "foglabs-pricepulse-richard-edition",
-  "version": "3.6.0",
+  "name": "foglabs-deal-radar",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/parser-smoke.mjs && node tests/ui-smoke.mjs"
+    "dev": "wrangler dev --test-scheduled",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
   }
 }
