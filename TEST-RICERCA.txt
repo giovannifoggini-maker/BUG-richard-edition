@@ -1,0 +1,12 @@
+COLLAUDO RICERCA FEED
+
+1) Apri /deal-radar/ e seleziona FONTI & CHAT.
+2) Inserisci almeno un URL HTTPS di un feed RSS/Atom pubblico (XML).
+3) Premi SALVA IMPOSTAZIONI.
+4) Premi TESTA I FEED: per ciascuna fonte vengono mostrati host, stato HTTP, articoli letti e articoli con prezzo.
+5) Torna a PANORAMICA, scrivi almeno 2 caratteri nel campo di ricerca e premi CERCA NELLE FONTI.
+6) La ricerca interroga i feed configurati; i risultati con prezzo vengono aggiunti allo storico D1.
+7) AVVIA CONTROLLO applica anche parole chiave e sconto minimo, avvia AI e prova Google Chat.
+
+Il campo di testo senza premere CERCA NELLE FONTI filtra soltanto l'archivio D1.
+Senza feed configurati non è possibile cercare offerte live.

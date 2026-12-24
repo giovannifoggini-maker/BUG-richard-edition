@@ -1,0 +1,10 @@
+CLOUDFLARE PAGES — BUILD SETTINGS
+
+Se il progetto pubblica già la cartella public e non usa un build step:
+- Root directory: root repository
+- Build command: vuoto oppure exit 0
+- Build output directory: public
+
+Se il sito esistente usa Vite/React o pubblica dist/build, NON cambiare il comando né l'output directory funzionanti: inserisci la dashboard nella cartella pubblicata dal build e lascia functions/ alla root.
+
+Dopo il commit sul branch Production, apri Deployments e controlla che il build termini con Success.
