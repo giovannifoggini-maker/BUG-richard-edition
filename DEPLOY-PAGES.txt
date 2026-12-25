@@ -1,10 +1,17 @@
-CLOUDFLARE PAGES — BUILD SETTINGS
+Cloudflare Pages deployment checklist
 
-Se il progetto pubblica già la cartella public e non usa un build step:
-- Root directory: root repository
-- Build command: vuoto oppure exit 0
-- Build output directory: public
+[ ] Commit contiene public/deal-radar-app/index.html
+[ ] Commit contiene public/_routes.json
+[ ] Commit SOVRASCRIVE functions/deal-radar/index.js
+[ ] Commit SOVRASCRIVE functions/deal-radar/[[path]].js
+[ ] Commit contiene functions/api/deal-radar/
+[ ] Commit contiene lib/deal-radar-core.js
+[ ] Pages build output include la cartella pubblica corretta
+[ ] Deployment Production mostra Success
+[ ] /deal-radar/ restituisce 302 con X-FogLabs-Route: deal-radar-no-login-v2
+[ ] /deal-radar-app/ mostra la dashboard no-login
+[ ] /api/deal-radar/health restituisce database connected
 
-Se il sito esistente usa Vite/React o pubblica dist/build, NON cambiare il comando né l'output directory funzionanti: inserisci la dashboard nella cartella pubblicata dal build e lascia functions/ alla root.
-
-Dopo il commit sul branch Production, apri Deployments e controlla che il build termini con Success.
+Non creare DASHBOARD_PASSWORD.
+Binding richiesto: DB.
+Secret richiesto per cifratura credenziali: APP_ENCRYPTION_KEY.

@@ -9,4 +9,3 @@ CREATE INDEX IF NOT EXISTS idx_price_history_product_time ON price_history(produ
 CREATE INDEX IF NOT EXISTS idx_products_seen ON products(last_seen_at DESC);
 CREATE TABLE IF NOT EXISTS ai_jobs (id TEXT PRIMARY KEY, product_id TEXT NOT NULL, provider_id TEXT NOT NULL, provider_priority INTEGER NOT NULL, job_id TEXT NOT NULL, status TEXT NOT NULL, payload_json TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_ai_jobs_open_product ON ai_jobs(product_id) WHERE status IN ('waiting','queued');
-CREATE TABLE IF NOT EXISTS login_throttle (ip_hash TEXT PRIMARY KEY, failures INTEGER NOT NULL, window_start INTEGER NOT NULL, blocked_until INTEGER NOT NULL DEFAULT 0);

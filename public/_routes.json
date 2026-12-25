@@ -1,7 +1,10 @@
 {
   "version": 1,
   "include": [
-    "/api/deal-radar/*"
+    "/api/deal-radar",
+    "/api/deal-radar/*",
+    "/deal-radar",
+    "/deal-radar/*"
   ],
   "exclude": []
 }

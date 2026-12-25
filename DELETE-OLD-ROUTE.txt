@@ -1,8 +1,0 @@
-IMPORTANTE — RIMOZIONE VECCHIA ROUTE LOGIN
-
-Nel repository Pages, elimina la vecchia cartella:
-functions/deal-radar/
-
-Quella route intercetta /deal-radar e può continuare a mostrare la vecchia pagina di accesso.
-La nuova dashboard è un file statico: public/deal-radar/index.html.
-Mantieni invece functions/api/deal-radar/ perché gestisce le API.
