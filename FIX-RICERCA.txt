@@ -1,0 +1,8 @@
+FIX PRINCIPALI
+
+1. Il pulsante di ricerca non arrivava al backend perché `searchPollTimer` veniva letto prima di essere dichiarato. Ora `searchPollTimer` e `activeSearchSession` sono inizializzati esplicitamente.
+2. La casella è ora un form evidente, sopra le statistiche e sopra i risultati. Invio e pulsante attivano la stessa funzione.
+3. La richiesta in linguaggio naturale viene ripulita dalle istruzioni (trova, cerca, al prezzo più basso, budget...) mantenendo marca/modello/capacità.
+4. Searchia e Purili sono chiamati con Promise.allSettled: il 429 di Searchia viene rispettato, ma non interrompe la ricerca indipendente su Purili.
+5. Il riepilogo mostra il numero di richieste e lo stato per ciascun indice.
+6. La root public/index.html ora apre /deal-radar/ invece di restituire 404.

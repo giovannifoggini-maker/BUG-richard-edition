@@ -1,0 +1,11 @@
+CLOUDFLARE PAGES — BUILD
+
+Per questo pacchetto statico:
+- Root directory: root del repository
+- Build command: exit 0 (solo se il progetto non usa già un build step)
+- Build output directory: public
+
+Se bug richard edition ha già un framework/build che produce dist o build, NON cambiare il build funzionante. Copiare public/index.html, public/deal-radar/ e public/_routes.json nella cartella di output effettiva.
+
+Le Pages Functions restano nella directory functions/ alla root del repository.
+Il file _routes.json deve risultare nella directory finale pubblicata (qui public/_routes.json).

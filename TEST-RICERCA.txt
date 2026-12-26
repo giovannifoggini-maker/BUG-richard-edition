@@ -1,10 +1,11 @@
-TEST RICERCA WEB + AI
+COLLAUDO RICERCA
 
-1. GET /api/deal-radar/health -> ok:true e database:connected.
-2. GET /api/deal-radar/search/config -> configured:true, provider Searchia/Purili.
-3. Apri /deal-radar/.
-4. Inserisci un prodotto preciso (marca, modello e capacità/variante) e premi CERCA SUL WEB + AI.
-5. La funzione interroga Searchia + Purili, deduplica i risultati, controlla i metadati prezzo delle prime pagine e recupera contesto dove disponibile.
-6. I risultati comparabili con prezzo EUR sono ordinati dal più economico; accessori, usato e varianti che non corrispondono non ricevono il badge migliore.
-7. AI Horde analizza le evidenze: la generazione è asincrona e può restare in coda.
-8. Se Searchia restituisce 429, attendi il limite e non tentare di aggirarlo.
+1. Apri la root pages.dev: deve reindirizzare a /deal-radar/.
+2. La casella "CHE COSA VUOI TROVARE?" deve essere visibile subito sotto il titolo DEAL RADAR.
+3. Inserisci: "Trova un SSD Samsung 990 Pro da 2 TB al prezzo più basso".
+4. Premi CERCA SUL WEB + AI oppure Invio.
+5. Il riepilogo deve mostrare Searchia/Purili e il numero di richieste/risultati per indice.
+6. Se Searchia è 429, Purili viene comunque interrogato senza riprovare Searchia.
+7. Solo risultati con rating verificabile >= 3/5 vengono mostrati; zero risultati può essere corretto se gli indici non espongono rating verificabili.
+8. AI Horde può risultare queued: il testo AI viene aggiornato dal polling ogni 5 secondi, fino al limite in UI.
+9. API health: /api/deal-radar/health deve restituire ok:true e database:connected.

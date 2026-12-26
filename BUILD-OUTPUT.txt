@@ -1,1 +1,0 @@
-Cloudflare Pages build output directory: mantieni quello già configurato nel progetto. Se la tua build pubblica direttamente i file statici dalla cartella public, il valore è public. Non cambiare un output directory valido già usato dal sito.

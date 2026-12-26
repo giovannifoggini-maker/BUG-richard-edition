@@ -1,0 +1,9 @@
+ELIMINARE DAL REPOSITORY, SE PRESENTE:
+functions/deal-radar/
+
+Quella route legacy intercetta /deal-radar/ e mostra ACCESSO_AMMINISTRATORE.
+La dashboard corrente è statica in public/deal-radar/index.html.
+
+NON eliminare:
+functions/api/deal-radar/
+Questa directory gestisce le API e deve restare.
