@@ -1,3 +1,1 @@
-Cloudflare Pages build output directory: public (se la tua pipeline pubblica direttamente i file statici dalla cartella public).
-Se il tuo progetto genera la directory pubblicata con un build command già esistente, mantieni quella pipeline e assicurati che questa cartella public/deal-radar-app/ venga copiata nel build output finale.
-Non esiste una cartella bin richiesta da Cloudflare Pages.
+Cloudflare Pages build output directory: mantieni quello già configurato nel progetto. Se la tua build pubblica direttamente i file statici dalla cartella public, il valore è public. Non cambiare un output directory valido già usato dal sito.

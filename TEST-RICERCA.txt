@@ -1,12 +1,10 @@
-COLLAUDO RICERCA FEED
+TEST RICERCA WEB + AI
 
-1) Apri /deal-radar/ e seleziona FONTI & CHAT.
-2) Inserisci almeno un URL HTTPS di un feed RSS/Atom pubblico (XML).
-3) Premi SALVA IMPOSTAZIONI.
-4) Premi TESTA I FEED: per ciascuna fonte vengono mostrati host, stato HTTP, articoli letti e articoli con prezzo.
-5) Torna a PANORAMICA, scrivi almeno 2 caratteri nel campo di ricerca e premi CERCA NELLE FONTI.
-6) La ricerca interroga i feed configurati; i risultati con prezzo vengono aggiunti allo storico D1.
-7) AVVIA CONTROLLO applica anche parole chiave e sconto minimo, avvia AI e prova Google Chat.
-
-Il campo di testo senza premere CERCA NELLE FONTI filtra soltanto l'archivio D1.
-Senza feed configurati non è possibile cercare offerte live.
+1. GET /api/deal-radar/health -> ok:true e database:connected.
+2. GET /api/deal-radar/search/config -> configured:true, provider Searchia/Purili.
+3. Apri /deal-radar/.
+4. Inserisci un prodotto preciso (marca, modello e capacità/variante) e premi CERCA SUL WEB + AI.
+5. La funzione interroga Searchia + Purili, deduplica i risultati, controlla i metadati prezzo delle prime pagine e recupera contesto dove disponibile.
+6. I risultati comparabili con prezzo EUR sono ordinati dal più economico; accessori, usato e varianti che non corrispondono non ricevono il badge migliore.
+7. AI Horde analizza le evidenze: la generazione è asincrona e può restare in coda.
+8. Se Searchia restituisce 429, attendi il limite e non tentare di aggirarlo.
