@@ -101,3 +101,18 @@ La cartella `scheduler/` contiene un piccolo Worker separato che richiama `/api/
 ## Sicurezza
 
 La dashboard è senza login, come richiesto. `APP_ENCRYPTION_KEY` cifra i segreti in D1 ma non autentica gli utenti. Non inserire API key personali o webhook reali su un pannello pubblico senza proteggerlo con Cloudflare Access.
+
+
+## Correzione ricerca e motori (build 26-12-2026)
+
+- Purili è il motore primario: una query, con una seconda formulazione solo quando il primo batch ha meno di sei URL distinti. Le query sono sequenziali, non parallele.
+- Un solo retry con attesa limitata e jitter per gli errori Purili HTTP 5xx; gli errori 4xx non vengono ripetuti.
+- Searchia viene provato una sola volta soltanto se Purili non restituisce risultati utilizzabili. Un suo HTTP 404 non interferisce con ricerche già completate da Purili.
+- Il numero di fetch diretti di pagine è limitato a quattro e i recuperi di contesto a due. Il contesto strutturato può contribuire all'estrazione di prezzo e rating.
+- Se AI Horde/provider AI non completa l'analisi, il pannello dichiara il fallback locale, senza etichettarlo come analisi AI completata.
+- Query generiche come `asus rog` non incoronano modelli diversi come se fossero lo stesso SKU.
+
+
+## Motore di ricerca aggiornato
+
+Purili è il motore primario e riceve al massimo due query in sequenza. Searchia è fallback soltanto quando Purili non restituisce risultati. Non vengono fatte sette richieste simultanee. Gli HTTP 5xx di Purili ricevono un solo retry con attesa; gli errori 4xx non vengono ripetuti.

@@ -1,8 +1,11 @@
-FIX PRINCIPALI
+FIX RICERCA — BUILD 26-12-2026
 
-1. Il pulsante di ricerca non arrivava al backend perché `searchPollTimer` veniva letto prima di essere dichiarato. Ora `searchPollTimer` e `activeSearchSession` sono inizializzati esplicitamente.
-2. La casella è ora un form evidente, sopra le statistiche e sopra i risultati. Invio e pulsante attivano la stessa funzione.
-3. La richiesta in linguaggio naturale viene ripulita dalle istruzioni (trova, cerca, al prezzo più basso, budget...) mantenendo marca/modello/capacità.
-4. Searchia e Purili sono chiamati con Promise.allSettled: il 429 di Searchia viene rispettato, ma non interrompe la ricerca indipendente su Purili.
-5. Il riepilogo mostra il numero di richieste e lo stato per ciascun indice.
-6. La root public/index.html ora apre /deal-radar/ invece di restituire 404.
+1. Purili è il motore primario; invia una query e al massimo una seconda query sequenziale se il primo batch restituisce meno di sei URL distinti.
+2. Rimossi i sette fetch Purili concorrenti che causavano la raffica di HTTP 503.
+3. Un solo retry con attesa limitata e jitter per HTTP 5xx; nessun retry su HTTP 4xx.
+4. Searchia è usato una sola volta come fallback solo se Purili non restituisce risultati.
+5. Ridotti i fetch diretti di pagine prodotto a 4 e i recuperi contesto Purili a 2.
+6. Il contesto strutturato e testuale può contribuire all'estrazione di prezzo e rating.
+7. L'interfaccia distingue ricerca completa, ricerca parziale, AI in coda e fallback locale.
+8. Gli errori AI ora riportano una diagnosi del provider, senza fingere che il fallback locale sia un'analisi AI.
+9. Le ricerche generiche (es. "asus rog") non etichettano modelli diversi come lo stesso SKU più economico.
