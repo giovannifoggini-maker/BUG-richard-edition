@@ -1,0 +1,10 @@
+FIX RICERCA 503/404
+
+Questa release corregge il fallback dei motori di ricerca.
+- Purili: un retry limitato con backoff; poi apre il circuito su 5xx/404/429.
+- Searchia: usa le varianti documentate di /api e /api/ sui domini www e non-www. Su 429 non ruota gli host.
+- Firecrawl Search: terzo fallback pubblico senza API key, una richiesta per ricerca, con includeDomains per i negozi configurati. L'uso keyless è limitato per IP/giorno e può restituire 429.
+- AI Horde resta l'unica IA.
+- Nessun Cron e nessun refresh automatico.
+
+Aggiorna lib/deal-radar-core.js e tests/web-search.test.js. Non serve cambiare D1, binding DB o APP_ENCRYPTION_KEY.

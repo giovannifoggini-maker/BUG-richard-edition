@@ -112,3 +112,10 @@ Non è configurato alcun Cron Trigger, scheduler o refresh periodico dei prezzi.
 La dashboard esegue soltanto il polling temporaneo necessario a completare una ricerca/analisi AI Horde asincrona già avviata dall'utente; questo non avvia nuove ricerche né ricontrolli in background. Il clock nell'interfaccia si aggiorna solo per mostrare l'ora.
 
 Non configurare `CRON_SECRET`, non creare un Worker scheduler e non aggiungere Cron Triggers.
+
+
+## Correzione fallback motori web (503/404)
+
+Aggiornamento: il motore usa Purili → Searchia → Firecrawl Search keyless. AI Horde resta l'unica IA. Firecrawl non richiede una chiave, ma il servizio anonimo ha limiti giornalieri per IP e può rispondere HTTP 429.
+
+Per installare la correzione, sostituisci `lib/deal-radar-core.js` e `tests/web-search.test.js` nel repository Pages, integra i README aggiornati e fai commit/push. Non sono richiesti nuovi binding, secret, API key o scheduler. Mantieni `DB` e `APP_ENCRYPTION_KEY`.
