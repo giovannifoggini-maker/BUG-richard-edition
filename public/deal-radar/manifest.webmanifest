@@ -1,0 +1,56 @@
+{
+  "id": "/deal-radar/",
+  "name": "FogLabs Deal Radar",
+  "short_name": "Deal Radar",
+  "description": "Ricerca web di offerte, confronto prezzi e analisi AI.",
+  "lang": "it-IT",
+  "start_url": "/deal-radar/",
+  "scope": "/deal-radar/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#a8aaa0",
+  "theme_color": "#c9c9bd",
+  "categories": [
+    "shopping",
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "/deal-radar/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/deal-radar/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/deal-radar/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Cerca un prodotto",
+      "short_name": "Cerca",
+      "url": "/deal-radar/?action=search",
+      "icons": [
+        {
+          "src": "/deal-radar/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

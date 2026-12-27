@@ -1,7 +1,21 @@
 <!doctype html>
 <html lang="it">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#c9c9bd"><title>FogLabs Deal Radar</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c9c9bd">
+<meta name="application-name" content="FogLabs Deal Radar">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Deal Radar">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="msapplication-TileColor" content="#c9c9bd">
+<meta name="msapplication-TileImage" content="/deal-radar/icons/icon-192.png">
+<link rel="manifest" href="/deal-radar/manifest.webmanifest">
+<link rel="icon" href="/deal-radar/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="/deal-radar/favicon.ico">
+<link rel="apple-touch-icon" href="/deal-radar/icons/apple-touch-icon.png">
+<title>FogLabs Deal Radar</title>
 <style>
 :root{--desk:#a8aaa0;--paper:#deded3;--hi:#f4f4e9;--low:#c4c5b9;--ink:#22241f;--muted:#6d7066;--line:#55584e;--orange:#d45d31;--green:#466c4e;--red:#a84b37;--shadow:3px 3px 0 #55584e55;--mono:"Courier New",monospace}
 *{box-sizing:border-box}body{margin:0;background-color:var(--desk);background-image:linear-gradient(45deg,#ffffff10 25%,transparent 25%,transparent 75%,#ffffff10 75%),linear-gradient(45deg,#ffffff10 25%,transparent 25%,transparent 75%,#ffffff10 75%);background-size:6px 6px;background-position:0 0,3px 3px;color:var(--ink);font:13px var(--mono);min-height:100vh}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}.desktop{max-width:1450px;margin:auto;padding:16px 21px 28px}.menubar{height:38px;display:flex;justify-content:space-between;align-items:center;padding:0 12px;background:var(--hi);border:1px solid var(--ink);box-shadow:inset 1px 1px white,inset -1px -1px #999a90,2px 2px var(--ink)}.menu-left,.menu-right{display:flex;align-items:center;gap:15px;white-space:nowrap}.apple{font-size:18px;font-weight:bold}.menulink{font-size:11px}.menu-right{font-size:9px;color:var(--muted)}.led{display:inline-block;width:7px;height:7px;background:#56885d;border:1px solid #2e5935;margin-right:5px}.workspace{display:grid;grid-template-columns:215px minmax(0,1fr);gap:16px;margin-top:22px;align-items:start}.sidebar,.main{min-width:0}.window{background:var(--paper);border:1px solid var(--ink);box-shadow:inset 1px 1px white,inset -1px -1px #92948a,var(--shadow);min-width:0}.titlebar{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 9px;border-bottom:1px solid var(--ink);background:repeating-linear-gradient(0deg,#e9e9df 0,#e9e9df 2px,#d1d2c7 2px,#d1d2c7 4px)}.titlebar strong{font-size:10px}.controls{display:flex;gap:4px}.sq,.close{width:10px;height:10px;border:1px solid var(--ink);background:var(--hi)}.close{background:linear-gradient(45deg,transparent 44%,var(--ink) 45%,var(--ink) 55%,transparent 56%),linear-gradient(135deg,transparent 44%,var(--ink) 45%,var(--ink) 55%,transparent 56%),var(--hi)}.sidebox{margin-bottom:13px}.sidebody{padding:13px}.mark{width:43px;height:43px;background:var(--ink);color:var(--hi);display:grid;place-items:center;font-weight:bold;font-size:21px;outline:1px solid var(--hi);outline-offset:-5px;box-shadow:3px 3px var(--orange);margin-bottom:12px}.brand{font-weight:bold;letter-spacing:1.7px;font-size:12px}.subbrand{font-size:8px;color:var(--muted);letter-spacing:1px;margin-top:5px}.navlabel{font-size:8px;color:var(--muted);letter-spacing:1.3px;font-weight:bold;margin:15px 0 7px}.nav{display:grid;gap:4px}.nav button{background:transparent;border:1px solid transparent;text-align:left;padding:8px;font-size:10px}.nav button:hover{background:#eeeede;border-color:#aaa}.nav button.active{background:var(--ink);color:var(--hi);border-color:var(--ink);box-shadow:2px 2px var(--orange)}.sidehint{border-top:1px solid #aeb0a4;padding-top:11px;margin-top:13px;font-size:9px;line-height:1.7;color:var(--muted)}.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin:2px 0 17px}.eyebrow{font-size:9px;letter-spacing:2px;color:var(--green);font-weight:bold;margin-bottom:10px}h1{font-size:clamp(23px,3vw,34px);line-height:1.1;letter-spacing:-1.5px;margin:0}h1 i{color:var(--orange);font-style:normal}.intro{font-size:10px;line-height:1.7;color:var(--muted);margin:9px 0 0}.clock{padding:10px 12px;background:var(--hi);border:1px solid var(--ink);box-shadow:inset 1px 1px white,inset -1px -1px #999,2px 2px var(--ink);min-width:145px}.clock span{display:block;color:var(--muted);font-size:8px;letter-spacing:1px;margin-bottom:7px}.clock b{font-size:14px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:13px}.stat{padding:11px;background:var(--hi);border:1px solid var(--ink);box-shadow:inset 1px 1px white,inset -1px -1px #999,2px 2px #55584e55;min-height:74px}.stat small{display:block;color:var(--muted);font-size:8px;letter-spacing:.8px;margin-bottom:12px}.stat b{font-size:17px}.green{color:var(--green)}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap;margin:15px 0 11px}.tabs{display:flex;gap:5px;flex-wrap:wrap}.btn{border:1px solid var(--ink);background:var(--paper);padding:8px 11px;font-size:9px;box-shadow:inset 1px 1px white,inset -1px -1px #999,2px 2px #55584e55}.btn:hover{box-shadow:inset 1px 1px white,inset -1px -1px #999,3px 3px var(--orange);transform:translate(-1px,-1px)}.btn.active{background:var(--ink);color:var(--hi);box-shadow:2px 2px var(--orange)}.btn.primary{background:var(--orange);color:white;font-weight:bold}.btn.secondary{background:#dce5d8;color:#284f32;border-color:#536c55;font-weight:bold}.feed-report{margin-top:9px;padding:9px;background:#e8e8dd;border:1px solid #aeb0a4;font-size:9px;line-height:1.6;color:#55584f}.feed-report:empty{display:none}.btn.danger{color:var(--red)}.panel{display:none}.panel.active{display:block}.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.65fr);gap:12px}.body{padding:13px}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:11px}.panelhead b{font-size:10px}.muted{color:var(--muted);font-size:9px}.cards{display:grid;gap:9px}.provider{padding:11px;background:#e9e9df;border:1px solid #92948a;box-shadow:inset 1px 1px white}.prow{display:flex;justify-content:space-between;gap:10px;align-items:center}.pname{font-weight:bold;font-size:11px}.ptype{font-size:8px;color:var(--muted);margin-top:5px}.badge{display:inline-block;padding:4px 6px;background:#d7e5d4;color:#315d3b;border:1px solid #809680;font-size:8px}.badge.off{background:#e2dfd5;color:#777}.provider-actions{display:flex;gap:6px;margin-top:9px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:grid;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:9px;color:#55584f;font-weight:bold}.field input,.field textarea,.field select{width:100%;padding:9px;background:#f0f0e5;border:1px solid var(--ink);box-shadow:inset 1px 1px #a5a69c;outline:none;font-size:10px}.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid var(--orange);outline-offset:1px}.field textarea{min-height:88px;resize:vertical;line-height:1.5}.help{font-size:8px;color:var(--muted);line-height:1.5}.formactions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.divider{border:0;border-top:1px solid #aaa;margin:13px 0}.note{font-size:9px;line-height:1.7;color:#686a61;background:#e8e8dd;border-left:3px solid var(--green);padding:9px;margin:10px 0}.notice{padding:10px;border:1px solid #aaa;background:#e8e8dd;font-size:9px;line-height:1.7;margin-bottom:12px}.deals{display:grid;gap:8px}.deal{padding:10px;background:#e9e9df;border:1px solid #96988d}.dealhead,.dealfoot{display:flex;justify-content:space-between;gap:9px;align-items:center}.store{font-size:8px;color:var(--green);font-weight:bold;letter-spacing:1px}.discount{background:var(--orange);color:white;padding:4px 6px;font-size:9px}.deal h3{font-size:10px;line-height:1.5;margin:8px 0}.ratingline{display:flex;align-items:center;gap:7px;margin:6px 0 8px;color:#8a5a18;font-size:10px}.ratingstars{letter-spacing:1px;color:#a86a1d;font-size:12px}.ratingmeta{color:var(--muted);font-size:8px}.price{color:var(--green);font-size:14px;font-weight:bold}.old{text-decoration:line-through;color:var(--muted);font-size:9px;margin-left:9px}.dealfoot{border-top:1px dotted #aaa;margin-top:8px;padding-top:7px}.deal a{font-size:9px;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--orange)}.deal p{font-size:9px;line-height:1.6;color:#5d5f56;margin:8px 0}.empty{padding:25px 10px;text-align:center;color:var(--muted);font-size:10px;line-height:1.7}.status{font-size:8px;color:var(--muted)}.statusbar{display:flex;justify-content:space-between;gap:9px;padding:5px 9px;background:#c9cabf;border-top:1px solid #85877d;font-size:8px;color:#5b5e55}.hidden{display:none!important}.toast{position:fixed;right:20px;bottom:20px;max-width:360px;background:var(--ink);color:white;padding:12px 15px;box-shadow:4px 4px var(--orange);font-size:10px;z-index:10}.footer{display:flex;justify-content:space-between;gap:9px;flex-wrap:wrap;color:#575a51;font-size:8px;padding:12px 2px}.chart{width:100%;height:auto;background:#e9e9df;border:1px solid #a9aa9f}.chart svg{display:block;width:100%;height:auto}.smalltable{font-size:9px;line-height:1.7;color:var(--muted)}
@@ -26,11 +40,15 @@
 .search-summary .engine-state.fail{color:#9e3f31;border-color:#c49a90}
 @media(max-width:620px){.search-row{grid-template-columns:1fr}.search-submit{width:100%;min-width:0}.search-input{font-size:12px;padding:14px}.search-kicker{align-items:flex-start;flex-direction:column}}
 
+
+.install-app-btn{padding:6px 9px;font-size:8px;white-space:nowrap;background:#d45d31;color:#fff;border:1px solid #22241f;box-shadow:inset 1px 1px #f49b76,inset -1px -1px #9d3e1d,2px 2px #22241f}
+.install-app-btn:disabled{opacity:.7;cursor:default}
+@media(max-width:620px){.menubar{height:auto;min-height:38px;flex-wrap:wrap;padding:6px 8px}.menu-right{width:100%;justify-content:space-between;gap:7px}.install-app-btn{padding:5px 7px}}
 </style>
 </head>
 <body>
 <div class="desktop">
-  <nav class="menubar"><div class="menu-left"><span class="apple">◈</span><b class="menulink">FogLabs</b><span class="menulink">File</span><span class="menulink">Modifica</span><span class="menulink">Vista</span></div><div class="menu-right"><span><i class="led"></i> RADAR ONLINE</span><span id="topDate">--/--/----</span><b id="topTime">--:--</b></div></nav>
+  <nav class="menubar"><div class="menu-left"><span class="apple">◈</span><b class="menulink">FogLabs</b><span class="menulink">File</span><span class="menulink">Modifica</span><span class="menulink">Vista</span></div><div class="menu-right"><span><i class="led"></i> RADAR ONLINE</span><span id="topDate">--/--/----</span><b id="topTime">--:--</b><button type="button" class="btn install-app-btn" id="installAppBtn" aria-label="Installa FogLabs Deal Radar">↓ INSTALLA APP</button></div></nav>
   <div id="appView" class="workspace">
     <aside class="sidebar">
       <section class="window sidebox"><div class="titlebar"><strong>ABOUT_THIS_MAC</strong><div class="controls"><i class="sq"></i><i class="close"></i></div></div><div class="sidebody"><div class="mark">F_</div><div class="brand">FOGLABS</div><div class="subbrand">PRICE INTELLIGENCE LAB</div><div class="sidehint"><b>DEAL RADAR / CF EDITION</b><br>Un osservatorio automatico per offerte, prezzi e storico verificabile.</div></div></section>
@@ -216,6 +234,66 @@ async function loadStatus(){const d=await api('/api/deal-radar/status');const r=
 $('runBtn').onclick=async()=>{const b=$('runBtn');b.disabled=true;b.textContent='⟳ CONTROLLO IN CORSO';try{const r=await api('/api/deal-radar/run-now',{method:'POST',body:'{}'});toast(`Controllo completato: ${r.scanned} elementi, ${r.sent} notifiche, ${r.queued} analisi in coda.`);await loadAll()}catch(e){toast(e.message)}finally{b.disabled=false;b.textContent='⟳ AVVIA CONTROLLO'}};
 $('reloadBtn').onclick=loadAll;
 $('testChatBtn').onclick=async()=>{try{const r=await api('/api/deal-radar/chat/test',{method:'POST',body:'{}'});toast(r.message)}catch(e){toast(e.message)}};
+
+// PWA: install prompt and offline app shell. API requests are never cached by sw.js.
+let deferredInstallPrompt = null;
+const installAppButton = $('installAppBtn');
+function appIsInstalled(){
+  return window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches ||
+    navigator.standalone === true;
+}
+function updateInstallButton(){
+  if(!installAppButton) return;
+  if(appIsInstalled()){
+    installAppButton.textContent='✓ APP INSTALLATA';
+    installAppButton.disabled=true;
+    installAppButton.title='FogLabs Deal Radar è già installato';
+  } else {
+    installAppButton.textContent='↓ INSTALLA APP';
+    installAppButton.disabled=false;
+    installAppButton.title='Installa FogLabs Deal Radar sul dispositivo';
+  }
+}
+window.addEventListener('beforeinstallprompt', event=>{
+  event.preventDefault();
+  deferredInstallPrompt=event;
+  updateInstallButton();
+});
+window.addEventListener('appinstalled',()=>{
+  deferredInstallPrompt=null;
+  updateInstallButton();
+  toast('FogLabs Deal Radar è stato installato.');
+});
+installAppButton?.addEventListener('click',async()=>{
+  if(appIsInstalled()){toast('L’app è già installata su questo dispositivo.');return;}
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    const choice=await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt=null;
+    updateInstallButton();
+    toast(choice?.outcome==='accepted'?'Installazione avviata.':'Installazione non completata.');
+    return;
+  }
+  const ua=navigator.userAgent||'';
+  if(/iphone|ipad|ipod/i.test(ua) && !window.MSStream){
+    toast('Su iPhone/iPad: apri Condividi in Safari, poi “Aggiungi alla schermata Home”.');
+  } else {
+    toast('Apri il menu del browser (⋮) e scegli “Installa FogLabs Deal Radar” o “Installa app”. Se non compare, aggiorna la pagina dopo il deployment HTTPS.');
+  }
+});
+updateInstallButton();
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('/deal-radar/sw.js',{scope:'/deal-radar/'})
+      .then(registration=>{
+        console.info('FogLabs PWA service worker attivo:',registration.scope);
+        registration.update().catch(()=>{});
+      })
+      .catch(error=>console.warn('PWA service worker non registrato:',error));
+  });
+}
+
 boot();
 </script>
 </body></html>

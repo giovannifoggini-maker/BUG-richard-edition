@@ -116,3 +116,8 @@ La dashboard è senza login, come richiesto. `APP_ENCRYPTION_KEY` cifra i segret
 ## Motore di ricerca aggiornato
 
 Purili è il motore primario e riceve al massimo due query in sequenza. Searchia è fallback soltanto quando Purili non restituisce risultati. Non vengono fatte sette richieste simultanee. Gli HTTP 5xx di Purili ricevono un solo retry con attesa; gli errori 4xx non vengono ripetuti.
+
+
+## App installabile e favicon
+
+La cartella `public/deal-radar/` include manifest PWA, service worker, favicon SVG/ICO, icone 192/512/maskable e apple-touch-icon. Dopo il deploy HTTPS, apri `/deal-radar/` e usa `INSTALLA APP` oppure il menu del browser. Su iPhone/iPad usa Safari > Condividi > Aggiungi alla schermata Home. Vedi `PWA-INSTALLAZIONE.txt`.

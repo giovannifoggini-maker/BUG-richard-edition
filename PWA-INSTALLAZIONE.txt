@@ -1,0 +1,26 @@
+FOGLABS DEAL RADAR — PWA INSTALLAZIONE
+
+La cartella public/deal-radar ora contiene:
+- manifest.webmanifest: nome, icone, start_url, scope e display standalone.
+- sw.js: service worker con cache dell'app shell e fallback offline.
+- favicon.svg e favicon.ico: icona della scheda browser.
+- icons/icon-192.png, icon-512.png e icon-512-maskable.png: icone PWA.
+- icons/apple-touch-icon.png: icona per iOS.
+- offline.html: pagina di fallback senza rete.
+
+DEPLOY CLOUDFLARE PAGES
+1. Integra l'intera cartella public/deal-radar nel percorso public/deal-radar del repository.
+2. Non copiare queste icone nella root se il sito principale ha già un suo favicon: questa favicon appartiene a Deal Radar.
+3. Mantieni la directory di output Pages effettiva (public oppure quella prodotta dal build esistente).
+4. Pubblica su HTTPS. Le PWA e i service worker richiedono un contesto sicuro.
+5. Apri https://TUO-DOMINIO/deal-radar/ e ricarica una volta.
+6. Verifica in DevTools > Application: Manifest e Service Workers. Il service worker deve avere scope /deal-radar/.
+7. Chrome/Edge desktop: usa il pulsante INSTALLA APP oppure il comando Installa pagina/app nel menu browser.
+8. Android: usa il pulsante INSTALLA APP o il prompt del browser.
+9. iPhone/iPad: Safari > Condividi > Aggiungi alla schermata Home.
+
+NOTE
+- Il pulsante richiama il prompt nativo quando il browser lo rende disponibile. In caso contrario mostra istruzioni specifiche per il dispositivo.
+- Il service worker mette in cache soltanto shell, icone e risorse statiche dell'app; non mette in cache /api/ e non conserva risultati di ricerca o dati D1.
+- Offline consente di aprire la shell e la pagina informativa; nuove ricerche web richiedono internet.
+- La PWA non è un'app nativa da App Store/Play Store: è una web app installabile dal browser.
