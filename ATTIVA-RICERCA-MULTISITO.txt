@@ -1,0 +1,22 @@
+ATTIVAZIONE — RICERCA MULTI-SITO SENZA ALTRE IA
+
+Non aggiungere alcun binding Workers AI e non configurare altri provider AI.
+
+Per il progetto Pages sono sufficienti:
+- Binding D1: DB
+- Secret: APP_ENCRYPTION_KEY
+- AI Horde pubblica, già preconfigurata nel codice.
+
+La ricerca interroga in sequenza questi domini tramite l'indice Purili:
+1. amazon.it
+2. ebay.it
+3. mediaworld.it
+4. unieuro.it
+5. euronics.it
+6. aliexpress.com
+7. idealo.it
+8. trovaprezzi.it
+
+È inoltre eseguita una ricerca generale; Searchia viene usato come secondo indice quando serve. Nessun API key dei negozi è richiesto.
+
+Verifica: GET /api/deal-radar/search/config deve mostrare i domini in `sites`, `planner` deve indicare un piano multi-sito preimpostato e `aiPlannerEnabled` deve essere false. Questo `false` è corretto: non c'è una seconda IA per costruire le query.

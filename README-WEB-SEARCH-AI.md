@@ -1,40 +1,30 @@
-# FogLabs Deal Radar — ricerca web + AI (Cloudflare Pages)
+# FogLabs Deal Radar — ricerca multi-sito + AI Horde
 
-## Flusso di ricerca aggiornato
+## Architettura richiesta
 
-L'utente inserisce una sola query naturale. Il backend normalizza la richiesta e interroga prima Purili, indice web indipendente con API pubblica senza API key. Viene eseguita una ricerca; una seconda formulazione viene inviata solo quando il primo batch restituisce meno di sei URL distinti. Le query sono sequenziali, non parallele.
+- La ricerca web è gestita dai motori di ricerca Purili e Searchia.
+- Le query per gli 8 domini commerciali sono costruite dal codice con l'operatore `site:`. Non serve un secondo modello AI.
+- AI Horde è l'unica IA: riceve i risultati filtrati e prepara il commento finale.
 
-Searchia è esclusivamente un fallback, chiamato una volta soltanto se Purili non restituisce risultati utilizzabili. L'endpoint documentato di Searchia è `POST https://www.searchia.com/api` e il servizio applica limiti per IP: non viene chiamato inutilmente dopo una ricerca Purili riuscita.
+## Domini interrogati
 
-## Correzione degli HTTP 503
+`amazon.it`, `ebay.it`, `mediaworld.it`, `unieuro.it`, `euronics.it`, `aliexpress.com`, `idealo.it`, `trovaprezzi.it`. Il piano include inoltre una query generale e una query per alternative della stessa categoria.
 
-La build precedente inviava fino a sette richieste Purili contemporaneamente, causando HTTP 503. La nuova build: 
+## Motori
 
-- limita la ricerca Purili a una query e, solo se necessario, una seconda query sequenziale;
-- effettua un solo retry con attesa limitata per errori HTTP 5xx;
-- non ripete gli errori HTTP 4xx;
-- limita i recuperi diretti di pagine prodotto a quattro e i recuperi di contesto Purili a due;
-- se il provider primario fallisce, segnala ricerca parziale o errore invece di dichiarare completato un flusso non riuscito.
+Purili Search API documenta l'operatore `site:`, l'endpoint `GET https://puri.li/api/search?q=...`, e una API Context per recuperare contenuto già indicizzato. Searchia dispone di un endpoint JSON pubblico `POST https://www.searchia.com/api`, senza API key ma con rate limit per IP.
 
-## Prezzi e valutazioni
+Il codice esegue le query Purili in sequenza con pausa, retry limitato e circuit breaker per 5xx ripetuti. Searchia viene interrogato una sola volta come copertura aggiuntiva quando serve.
 
-Il codice legge `Product/Offer` e `AggregateRating` da JSON-LD/Schema.org, microdata/meta tag, snippet e contesto indicizzato quando disponibili. Prezzi e valutazioni senza evidenza non vengono inventati. Sono ammessi soltanto prodotti con rating verificabile almeno 3,0/5.
+## Rating e prezzi
 
-Le richieste generiche come `asus rog` possono riferirsi a modelli differenti: l'app li può mostrare come candidati, ma non dichiara che siano lo stesso prodotto né incorona un vincitore unico. Per confrontare un modello specifico, inserire modello, variante e capacità.
+Il rating deve essere verificabile e almeno 3/5. Prodotti senza voto verificabile o sotto soglia vengono esclusi. I prezzi devono essere presenti nelle evidenze; spedizione e disponibilità vanno verificate nella pagina del venditore.
 
-Il prezzo più basso è quello trovato tra i risultati web idonei; non è una garanzia del minimo assoluto del mercato. Spedizione, disponibilità e condizione vanno controllate sul sito del venditore. Nessun CAPTCHA o sistema anti-bot viene aggirato.
+## Cloudflare Pages
 
-## AI Horde
+Sono necessari soltanto D1 binding `DB` e secret `APP_ENCRYPTION_KEY`. AI Horde è già preconfigurata con la chiave anonima pubblica. Non aggiungere il binding Workers AI `AI`.
 
-AI Horde riceve l'evidenza raccolta e produce il commento di confronto in modo asincrono. Se il job non viene accettato o completato, l'app dichiara esplicitamente che l'AI non è disponibile e visualizza il confronto automatico locale come fallback; non etichetta quel fallback come risposta AI.
 
-## Integrazione Cloudflare Pages
+## Aggiornamenti prezzi e notifiche
 
-- `public/deal-radar/index.html` -> directory pubblicata `public/deal-radar/`.
-- `public/_routes.json` -> integra `/api/deal-radar/*` negli include esistenti senza cancellare altre route.
-- `functions/api/deal-radar/` -> root del repository, fuori da `public/`.
-- `lib/deal-radar-core.js` -> root del repository.
-- Binding D1: `DB`.
-- Secret: `APP_ENCRYPTION_KEY`.
-
-Non sovrascrivere la homepage originale. Non creare `DASHBOARD_PASSWORD`; la dashboard non ha login interno.
+Non esiste un refresh automatico periodico. Le ricerche, i ricontrolli e gli eventuali invii Google Chat vengono eseguiti soltanto dopo un comando manuale nella dashboard. Il polling durante una sessione serve esclusivamente a leggere lo stato di un job AI Horde già avviato.

@@ -1,76 +1,183 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { runWebSearch, buildAutomaticSearchQueries, assessProductMatch } from "../lib/deal-radar-core.js";
+import {
+  runWebSearch, buildAutomaticSearchQueries, buildAutomaticSearchPlan,
+  buildResearchPlan, assessProductMatch, inferProductCategory
+} from "../lib/deal-radar-core.js";
 
 const originalFetch = globalThis.fetch;
-function makeProducts(count = 8) {
-  return Array.from({ length: count }, (_, i) => ({
-    title: `Samsung 990 Pro 2 TB SSD ${i + 1}`,
-    url: `https://shop${i + 1}.example.it/product/${i + 1}`,
-    description: `Samsung 990 Pro 2 TB prezzo € ${119 + i},00 rating 4,5/5 stelle`,
-    source: "crawled"
-  }));
+
+function fakeResult(domain, i = 1) {
+  const storeTitle = domain.split(".")[0];
+  return {
+    title: `Samsung 990 Pro 2 TB SSD - ${storeTitle}`,
+    url: `https://${domain}/product/990-pro-${i}`,
+    description: `SSD Samsung 990 Pro NVMe 2 TB prezzo € ${119 + i},90 valutazione 4,6/5 stelle e 125 recensioni`
+  };
 }
 
-test("usa Purili con una sola richiesta quando il primo batch è sufficiente", async () => {
-  let puriliCalls = 0;
-  let searchiaCalls = 0;
-  globalThis.fetch = async input => {
-    const url = String(input);
-    if (url.startsWith("https://puri.li/api/search")) {
-      puriliCalls++;
-      return new Response(JSON.stringify({ results: makeProducts(8), total: 8 }), { status: 200 });
+function mockPuriliAndSearchia({ failPuriliCount = 0 } = {}) {
+  const calls = { purili: [], searchia: [] };
+  let failures = 0;
+  globalThis.fetch = async (input, init = {}) => {
+    const url = new URL(String(input));
+    if (url.hostname === "puri.li" && url.pathname === "/api/search") {
+      const query = url.searchParams.get("q") || "";
+      calls.purili.push(query);
+      if (failures < failPuriliCount) {
+        failures++;
+        return new Response(JSON.stringify({ error: "temporary" }), { status: 503, headers: { "retry-after": "0" } });
+      }
+      const domain = query.match(/site:([a-z0-9.-]+)/i)?.[1] || "amazon.it";
+      const item = fakeResult(domain, calls.purili.length);
+      return new Response(JSON.stringify({ results: [item], total: 1, hasNext: false, page: 1 }), {
+        status: 200, headers: { "content-type": "application/json" }
+      });
     }
-    if (url.startsWith("https://www.searchia.com/api")) {
-      searchiaCalls++;
-      return new Response(JSON.stringify({ results: { web: { results: [] } } }), { status: 200 });
+    if (url.hostname === "www.searchia.com" && url.pathname === "/api") {
+      calls.searchia.push(JSON.parse(init.body || "{}").query);
+      return new Response(JSON.stringify({
+        query: "test", type: "web", page: 0,
+        results: { web: { results: [fakeResult("eprice.it", 77)] } },
+        related: []
+      }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (url.hostname === "www.searchia.com" && url.pathname === "/api/") {
+      calls.searchia.push(JSON.parse(init.body || "{}").query);
+      return new Response(JSON.stringify({ results: { web: { results: [fakeResult("eprice.it", 78)] } } }), { status: 200 });
+    }
+    if (url.hostname === "puri.li" && url.pathname === "/api/context") {
+      return new Response(JSON.stringify({ content: "SSD NVMe 2 TB rating 4,6/5 stelle", coverage: "stored-extracted-passages" }), { status: 200 });
+    }
+    // Product-page fetches are optional; return a harmless page with no extra claims.
+    if (url.protocol === "https:") {
+      return new Response("<!doctype html><html><head><title>Product</title></head><body>Product</body></html>", {
+        status: 200, headers: { "content-type": "text/html" }
+      });
     }
     throw new Error(`Unexpected fetch ${url}`);
   };
+  return calls;
+}
+
+test("il piano di ricerca ha query dedicate a più negozi senza generazione AI", () => {
+  const plan = buildAutomaticSearchPlan("Samsung 990 Pro 2 TB");
+  const queries = buildAutomaticSearchQueries("Samsung 990 Pro 2 TB");
+  const domains = ["amazon.it", "ebay.it", "mediaworld.it", "unieuro.it", "euronics.it", "aliexpress.com", "idealo.it", "trovaprezzi.it"];
+  assert.equal(plan.length, 10);
+  for (const domain of domains) assert.ok(plan.some(item => item.query.includes(`site:${domain}`)), `missing ${domain}`);
+  assert.ok(plan.some(item => item.kind === "related"));
+  assert.equal(queries.length, plan.length);
+});
+
+test("buildResearchPlan non usa env.AI o altri provider: è un piano multi-sito statico", () => {
+  let aiCalls = 0;
+  const result = buildResearchPlan("Samsung 990 Pro 2 TB", { AI: { run: async () => { aiCalls++; throw new Error("must not be called"); } } }, []);
+  assert.equal(aiCalls, 0);
+  assert.match(result.expansionSource, /nessuna IA aggiuntiva/);
+  assert.ok(result.plan.some(item => item.query.includes("site:amazon.it")));
+  assert.ok(result.plan.some(item => item.query.includes("site:mediaworld.it")));
+});
+
+test("riconosce le categorie usate per cercare alternative di negozio e prodotto", () => {
+  assert.equal(inferProductCategory("Samsung 990 Pro 2 TB")?.id, "ssd");
+  assert.equal(inferProductCategory("WD Black SN850X NVMe 2TB")?.id, "ssd");
+  assert.equal(inferProductCategory("Sony WH-1000XM5")?.id, "headphones");
+  assert.equal(inferProductCategory("ASUS ROG Strix")?.id, "gaming-laptop");
+});
+
+test("la ricerca esegue query site: in sequenza su più negozi e riporta i domini", async () => {
+  const calls = mockPuriliAndSearchia();
   try {
     const result = await runWebSearch("Samsung 990 Pro 2 TB", {});
-    assert.equal(result.items.length, 8);
-    assert.equal(result.queriesUsed, 1);
-    assert.equal(puriliCalls, 1);
-    assert.equal(searchiaCalls, 0);
-    assert.equal(result.searchStatus, "complete");
+    const searchedQueries = calls.purili;
+    assert.equal(searchedQueries.length, 10);
+    for (const domain of ["amazon.it", "ebay.it", "mediaworld.it", "unieuro.it", "euronics.it", "aliexpress.com", "idealo.it", "trovaprezzi.it"]) {
+      assert.ok(searchedQueries.some(q => q.includes(`site:${domain}`)), `domain not queried: ${domain}`);
+    }
+    assert.equal(result.queriesUsed, 10);
+    assert.equal(result.sitesAttempted.length, 8);
+    assert.ok(result.sitesWithResults.length >= 7);
+    assert.ok(result.items.length > 0);
   } finally { globalThis.fetch = originalFetch; }
 });
 
-test("ritenta una sola volta Purili dopo un HTTP 503", async () => {
-  let calls = 0;
-  globalThis.fetch = async input => {
-    if (!String(input).startsWith("https://puri.li/api/search")) throw new Error(`Unexpected fetch ${String(input)}`);
-    calls++;
-    if (calls === 1) return new Response(JSON.stringify({ error: "temporary" }), { status: 503, headers: { "retry-after": "0" } });
-    return new Response(JSON.stringify({ results: makeProducts(7), total: 7 }), { status: 200 });
-  };
+test("Searchia viene usato come secondo indice e il parser legge il campo results.web.results", async () => {
+  const calls = mockPuriliAndSearchia({ failPuriliCount: 2 });
   try {
     const result = await runWebSearch("Samsung 990 Pro 2 TB", {});
-    assert.equal(calls, 2);
-    assert.equal(result.items.length, 7);
-    assert.equal(result.searchStatus, "complete");
+    assert.equal(calls.searchia.length, 1);
+    assert.ok(result.engineStatus.some(x => x.source === "Searchia" && x.ok));
+    assert.ok(result.items.some(x => new URL(x.url).hostname === "eprice.it"));
   } finally { globalThis.fetch = originalFetch; }
 });
 
-test("non proclama un vincitore SKU per richieste generiche", () => {
-  const candidate = assessProductMatch("asus rog", {
-    title: "ASUS ROG gaming laptop", description: "ASUS ROG notebook", currentPrice: 1200,
-    ratingValue: 4.4, ratingSource: "Schema.org AggregateRating"
-  });
-  assert.equal(candidate.comparableCandidate, false);
+test("una risposta 503 apre il circuit breaker dopo un retry e non produce raffiche", async () => {
+  const calls = mockPuriliAndSearchia({ failPuriliCount: 4 });
+  try {
+    const result = await runWebSearch("Samsung 990 Pro 2 TB", {});
+    // Due query fallite, due tentativi per query; poi le altre vengono saltate.
+    assert.equal(calls.purili.length, 4);
+    assert.equal(calls.searchia.length, 1);
+    assert.ok(result.engineStatus.some(x => String(x.error || "").includes("Circuit breaker")));
+  } finally { globalThis.fetch = originalFetch; }
 });
 
-test("può confrontare un modello preciso con rating e prezzo verificati", () => {
+test("un prodotto correlato SSD con rating e capacità compatibile viene riconosciuto", () => {
   const candidate = assessProductMatch("Samsung 990 Pro 2 TB", {
-    title: "Samsung 990 Pro 2 TB SSD", description: "", currentPrice: 119,
-    ratingValue: 4.6, ratingSource: "Schema.org AggregateRating"
+    title: "WD Black SN850X NVMe SSD 2TB",
+    description: "SSD PCIe 4.0 M.2",
+    currentPrice: 109.90, ratingValue: 4.6,
+    ratingSource: "Schema.org AggregateRating", searchKind: "related"
+  });
+  assert.equal(candidate.relatedCandidate, true);
+  assert.equal(candidate.comparableCandidate, false);
+  assert.equal(candidate.matchType, "related");
+});
+
+test("non presenta un SSD da 1 TB come alternativa equivalente a uno da 2 TB", () => {
+  const candidate = assessProductMatch("Samsung 990 Pro 2 TB", {
+    title: "WD Black SN850X 1TB NVMe SSD",
+    description: "SSD PCIe 4.0 M.2",
+    currentPrice: 89.90, ratingValue: 4.6,
+    ratingSource: "Schema.org AggregateRating", searchKind: "related"
+  });
+  assert.equal(candidate.sameCategory, true);
+  assert.equal(candidate.relatedSpecsCompatible, false);
+  assert.equal(candidate.relatedCandidate, false);
+});
+
+test("un prodotto di categoria diversa non viene promosso ad alternativa", () => {
+  const candidate = assessProductMatch("Samsung 990 Pro 2 TB", {
+    title: "Monitor gaming 27 pollici", description: "Monitor IPS 144Hz",
+    currentPrice: 149, ratingValue: 4.5,
+    ratingSource: "Schema.org AggregateRating", searchKind: "related"
+  });
+  assert.equal(candidate.relatedCandidate, false);
+});
+
+test("mantiene il filtro minimo obbligatorio di 3 stelle su 5", () => {
+  const low = assessProductMatch("Samsung 990 Pro 2 TB", {
+    title: "Samsung 990 Pro 2 TB SSD", description: "SSD NVMe",
+    currentPrice: 100, ratingValue: 2.9, ratingSource: "rating", searchKind: "exact"
+  });
+  assert.equal(low.ratingEligible, false);
+});
+
+test("un modello esatto con rating verificato e prezzo rimane confrontabile", () => {
+  const candidate = assessProductMatch("Samsung 990 Pro 2 TB", {
+    title: "Samsung 990 Pro 2 TB SSD", description: "SSD NVMe",
+    currentPrice: 119, ratingValue: 4.6,
+    ratingSource: "Schema.org AggregateRating", searchKind: "exact"
   });
   assert.equal(candidate.comparableCandidate, true);
+  assert.equal(candidate.matchType, "exact");
 });
 
-test("genera al massimo due query sequenziali", () => {
-  const queries = buildAutomaticSearchQueries("Trova Samsung 990 Pro 2 TB al prezzo più basso");
-  assert.equal(queries.length, 2);
-  assert.match(queries[0], /Samsung 990 Pro 2 TB/i);
+test("il piano multi-sito non inserisce un binding Workers AI obbligatorio", () => {
+  const result = buildResearchPlan("ASUS ROG gaming notebook", { AI: null }, []);
+  assert.ok(!result.expansionSource.includes("Workers AI"));
+  assert.ok(result.plan.some(item => item.query.includes("site:amazon.it")));
 });
+
+test.after(() => { globalThis.fetch = originalFetch; });
