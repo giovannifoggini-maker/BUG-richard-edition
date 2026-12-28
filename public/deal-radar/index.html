@@ -47,15 +47,56 @@
 .install-app-btn{padding:6px 9px;font-size:8px;white-space:nowrap;background:#d45d31;color:#fff;border:1px solid #22241f;box-shadow:inset 1px 1px #f49b76,inset -1px -1px #9d3e1d,2px 2px #22241f}
 .install-app-btn:disabled{opacity:.7;cursor:default}
 @media(max-width:620px){.menubar{height:auto;min-height:38px;flex-wrap:wrap;padding:6px 8px}.menu-right{width:100%;justify-content:space-between;gap:7px}.install-app-btn{padding:5px 7px}}
+
+/* Macintosh-style login gate */
+body.auth-locked .desktop{visibility:hidden;pointer-events:none;user-select:none}
+.auth-gate{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:22px;background-color:var(--desk);background-image:linear-gradient(45deg,#ffffff10 25%,transparent 25%,transparent 75%,#ffffff10 75%),linear-gradient(45deg,#ffffff10 25%,transparent 25%,transparent 75%,#ffffff10 75%);background-size:6px 6px;background-position:0 0,3px 3px}
+.auth-gate.hidden{display:none!important}
+.login-window{width:min(430px,100%);background:var(--paper);border:1px solid var(--ink);box-shadow:inset 1px 1px white,inset -1px -1px #92948a,5px 5px 0 #55584e88}
+.login-titlebar{height:31px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;border-bottom:1px solid var(--ink);background:repeating-linear-gradient(0deg,#e9e9df 0,#e9e9df 2px,#d1d2c7 2px,#d1d2c7 4px);font-size:10px;font-weight:bold;letter-spacing:.5px}
+.login-controls{display:flex;gap:4px}.login-controls i{display:block;width:10px;height:10px;border:1px solid var(--ink);background:var(--hi)}
+.login-body{padding:27px 30px 25px;text-align:center}
+.login-mark{width:53px;height:53px;margin:0 auto 15px;display:grid;place-items:center;background:var(--ink);color:var(--hi);font-size:23px;font-weight:bold;outline:1px solid var(--hi);outline-offset:-6px;box-shadow:4px 4px var(--orange)}
+.login-eyebrow{font-size:8px;letter-spacing:1.6px;color:var(--green);font-weight:bold;margin:5px 0 11px}
+.login-body h1{font-size:24px;letter-spacing:-1px}.login-body h1 span{color:var(--orange)}
+.login-body p{font-size:10px;line-height:1.6;color:var(--muted);margin:10px 0 20px}
+#loginForm{display:grid;gap:9px;text-align:left}#loginForm label{font-size:9px;font-weight:bold;color:#55584f}
+#loginPassword{width:100%;padding:12px;background:#f4f4e9;border:1px solid var(--ink);box-shadow:inset 1px 1px #a5a69c;font:12px var(--mono);outline:none}
+#loginPassword:focus{outline:2px solid var(--orange);outline-offset:1px}
+#loginSubmit{width:100%;padding:12px;background:var(--orange);color:white;border:1px solid var(--ink);font: bold 10px var(--mono);box-shadow:inset 1px 1px #f49b76,inset -1px -1px #9d3e1d,3px 3px var(--ink)}
+#loginSubmit:disabled{opacity:.6;cursor:wait}
+.login-message{min-height:18px;margin-top:16px;font-size:9px;line-height:1.6;color:var(--muted)}.login-message.error{color:var(--red);font-weight:bold}.login-message.success{color:var(--green);font-weight:bold}
+.login-foot{position:fixed;bottom:15px;left:0;right:0;text-align:center;color:#575a51;font-size:8px;letter-spacing:1px}
+.logout-app-btn{background:#e2ded1;color:var(--red);border-color:#6f4a41;padding:6px 9px;font-size:8px;white-space:nowrap}
+@media(max-width:620px){.login-body{padding:23px 20px}.login-window{width:min(390px,100%)}.logout-app-btn{padding:5px 7px}}
+
 </style>
 </head>
-<body>
+<body class="auth-locked">
+<section id="loginGate" class="auth-gate" aria-labelledby="loginTitle">
+  <div class="login-window">
+    <div class="login-titlebar"><span>FOGLABS SECURITY DESK</span><span class="login-controls"><i></i><i></i><i></i></span></div>
+    <div class="login-body">
+      <div class="login-mark">F_</div>
+      <div class="login-eyebrow">PRIVATE MARKET OBSERVATORY</div>
+      <h1 id="loginTitle">DEAL RADAR<span>_</span></h1>
+      <p>Inserisci la password per aprire il tuo osservatorio prezzi.</p>
+      <form id="loginForm" autocomplete="on">
+        <label for="loginPassword">PASSWORD DI ACCESSO</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="256" required placeholder="Inserisci la password">
+        <button id="loginSubmit" type="submit">ACCEDI →</button>
+      </form>
+      <div id="loginMessage" class="login-message" role="status" aria-live="polite">Sessione protetta · Cloudflare Pages</div>
+    </div>
+  </div>
+  <div class="login-foot">FOGLABS / DEAL RADAR · SECURE SESSION</div>
+</section>
 <div class="desktop">
-  <nav class="menubar"><div class="menu-left"><span class="apple">◈</span><b class="menulink">FogLabs</b><span class="menulink">File</span><span class="menulink">Modifica</span><span class="menulink">Vista</span></div><div class="menu-right"><span><i class="led"></i> RADAR ONLINE</span><span id="topDate">--/--/----</span><b id="topTime">--:--</b><button type="button" class="btn install-app-btn" id="installAppBtn" aria-label="Installa FogLabs Deal Radar">↓ INSTALLA APP</button></div></nav>
+  <nav class="menubar"><div class="menu-left"><span class="apple">◈</span><b class="menulink">FogLabs</b><span class="menulink">File</span><span class="menulink">Modifica</span><span class="menulink">Vista</span></div><div class="menu-right"><span><i class="led"></i> RADAR ONLINE</span><span id="topDate">--/--/----</span><b id="topTime">--:--</b><button type="button" class="btn install-app-btn" id="installAppBtn" aria-label="Installa FogLabs Deal Radar">↓ INSTALLA APP</button><button type="button" class="btn logout-app-btn" id="logoutBtn" aria-label="Esci da FogLabs Deal Radar">ESCI ↗</button></div></nav>
   <div id="appView" class="workspace">
     <aside class="sidebar">
       <section class="window sidebox"><div class="titlebar"><strong>ABOUT_THIS_MAC</strong><div class="controls"><i class="sq"></i><i class="close"></i></div></div><div class="sidebody"><div class="mark">F_</div><div class="brand">FOGLABS</div><div class="subbrand">PRICE INTELLIGENCE LAB</div><div class="sidehint"><b>DEAL RADAR / CF EDITION</b><br>Un osservatorio per offerte, prezzi e storico verificabile.</div></div></section>
-      <section class="window sidebox"><div class="titlebar"><strong>NAVIGATORE</strong><div class="controls"><i class="sq"></i><i class="sq"></i></div></div><div class="sidebody"><div class="nav"><button class="active" data-tab="overview">▦ PANORAMICA</button><button data-tab="providers">◈ PROVIDER IA</button><button data-tab="settings">⚙ FONTI & CHAT</button></div><div class="sidehint"><i class="led"></i> APP SENZA LOGIN<br>Ricerca e configurazione disponibili dal pannello.</div></div></section>
+      <section class="window sidebox"><div class="titlebar"><strong>NAVIGATORE</strong><div class="controls"><i class="sq"></i><i class="sq"></i></div></div><div class="sidebody"><div class="nav"><button class="active" data-tab="overview">▦ PANORAMICA</button><button data-tab="providers">◈ PROVIDER IA</button><button data-tab="settings">⚙ FONTI & CHAT</button></div><div class="sidehint"><i class="led"></i> SESSIONE PROTETTA<br>Accesso personale · sessione sicura.</div></div></section>
     </aside>
     <main class="main">
       <header class="hero"><div><div class="eyebrow">◼ FOGLABS / MARKET OBSERVATORY / CLOUDFLARE</div><h1>DEAL RADAR<i>_</i></h1><p class="intro">Scrivi cosa vuoi comprare. Il motore cerca il modello esatto e prodotti alternativi della stessa categoria, consulta più query e confronta prezzi e valutazioni.<br>Solo prodotti con almeno 3 stelle su 5.</p></div><div class="clock"><span>LOCAL SYSTEM TIME</span><b id="clock">--:--:--</b></div></header>
@@ -104,7 +145,7 @@
         <div class="note">La ricerca dei negozi non usa AI: viene eseguita tramite query per dominio su Purili e, quando necessario, una ricerca generale su Searchia. AI Horde interviene solo dopo, per analizzare i prodotti e i prezzi raccolti.</div>
       </section>
       <section id="tab-settings" class="panel">
-        <div class="notice"><b>RICERCA WEB + AI.</b> La ricerca web è un servizio separato dall’AI: il motore web trova pagine e offerte, poi AI Horde analizza il materiale raccolto. AI Horde da solo non naviga né cerca su Internet.</div><div class="notice"><b>PANNELLO SENZA LOGIN.</b> Chiunque possa aprire questo indirizzo può modificare feed, provider e impostazioni condivise. Non usare questo pannello su un dominio pubblico senza una protezione esterna Cloudflare Access.</div>
+        <div class="notice"><b>RICERCA WEB + AI.</b> La ricerca web è un servizio separato dall’AI: il motore web trova pagine e offerte, poi AI Horde analizza il materiale raccolto. AI Horde da solo non naviga né cerca su Internet.</div><div class="notice"><b>AREA PROTETTA.</b> Per consultare offerte e modificare le impostazioni è necessario effettuare il login. La sessione scade automaticamente dopo 8 ore.</div>
         <div class="grid2">
           <section class="window"><div class="titlebar"><strong>WEB_SEARCH_ENGINE</strong><div class="controls"><i class="sq"></i><i class="close"></i></div></div><div class="body"><div class="panelhead"><b>MOTORE DI RICERCA WEB</b><span id="webSearchStatus" class="badge">KEYLESS · PRONTO</span></div><p class="help">Ricerca multi-sito deterministica: una ricerca generale e query <code>site:</code> dedicate ad Amazon.it, eBay.it, MediaWorld, Unieuro, Euronics, AliExpress, Idealo e Trovaprezzi. Nessun altro modello AI e nessun binding aggiuntivo: AI Horde resta l'unica IA e analizza i risultati dopo la ricerca. I siti sono interrogati solo attraverso gli indici web pubblici; non vengono aggirati blocchi, CAPTCHA o login. I feed RSS restano fonti aggiuntive.</p><div class="formactions"><button class="btn" type="button" id="checkWebSearchBtn">VERIFICA MOTORE WEB</button></div><div id="webSearchReport" class="feed-report" aria-live="polite"></div></div></section><section class="window"><div class="titlebar"><strong>MARKET_SOURCES_CONFIG</strong><div class="controls"><i class="sq"></i><i class="close"></i></div></div><div class="body"><form id="settingsForm"><div class="formgrid">
             <div class="field full"><label for="feeds">FEED RSS / ATOM AGGIUNTIVI (UNO PER RIGA)</label><textarea id="feeds" placeholder="https://feed-pubblico.example/offerte.xml"></textarea><span class="help">I feed RSS sono fonti aggiuntive consultate quando avvii manualmente un controllo. La ricerca principale usa il motore web configurato in Cloudflare; non aggira CAPTCHA o protezioni dei siti.</span><div class="formactions"><button class="btn" type="button" id="checkFeedsBtn">TESTA I FEED</button></div><div id="feedCheckReport" class="feed-report" aria-live="polite"></div></div>
@@ -125,7 +166,7 @@
 <div id="toast" class="toast hidden"></div>
 <script>
 const $=id=>document.getElementById(id);let providers=[],deals=[],sourceResults=null;let activeTab='overview',searchPollTimer=null,activeSearchSession=null;
-const api=async(path,options={})=>{const r=await fetch(path,{credentials:'same-origin',...options,headers:{'Accept':'application/json','Content-Type':'application/json',...(options.headers||{})}});const raw=await r.text();let data;try{data=raw?JSON.parse(raw):{}}catch{throw new Error(`Risposta non JSON (HTTP ${r.status}). Controlla che la Pages Function sia stata pubblicata e che /api/deal-radar/* sia incluso in _routes.json.`)}if(!r.ok)throw new Error(data.error||`HTTP ${r.status}`);return data};
+const api=async(path,options={})=>{const r=await fetch(path,{credentials:'same-origin',cache:'no-store',...options,headers:{'Accept':'application/json','Content-Type':'application/json',...(options.headers||{})}});const raw=await r.text();let data;try{data=raw?JSON.parse(raw):{}}catch{throw new Error(`Risposta non JSON (HTTP ${r.status}). Controlla che la Pages Function sia stata pubblicata e che /api/deal-radar/* sia incluso in _routes.json.`)}if(r.status===401 && !path.includes('/auth/')){showLoginGate('Sessione scaduta. Accedi nuovamente.');}if(!r.ok)throw new Error(data.error||`HTTP ${r.status}`);return data};
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),4200)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function money(n){return n==null?'—':new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(n)}
@@ -261,6 +302,54 @@ $('runBtn').onclick=async()=>{const b=$('runBtn');b.disabled=true;b.textContent=
 $('reloadBtn').onclick=async()=>{const b=$('reloadBtn');b.disabled=true;try{await loadAll();toast('Dati aggiornati.')}catch(e){toast(e.message)}finally{b.disabled=false}};
 $('testChatBtn').onclick=async()=>{const b=$('testChatBtn');b.disabled=true;const old=b.textContent;b.textContent='INVIO TEST...';try{const r=await api('/api/deal-radar/chat/test',{method:'POST',body:'{}'});toast(r.message)}catch(e){toast(e.message)}finally{b.disabled=false;b.textContent=old}};
 
+
+// Dashboard access: 8-hour signed HttpOnly session cookie, password stored as a Pages Secret.
+function showLoginGate(message='', isError=false){
+  document.body.classList.add('auth-locked');
+  const gate=$('loginGate'); if(gate) gate.classList.remove('hidden');
+  const msg=$('loginMessage'); if(msg && message){msg.textContent=message;msg.classList.toggle('error',!!isError);msg.classList.toggle('success',!isError);}
+  const pass=$('loginPassword'); if(pass) setTimeout(()=>pass.focus(),40);
+}
+function hideLoginGate(){
+  document.body.classList.remove('auth-locked');
+  $('loginGate')?.classList.add('hidden');
+  $('loginMessage')?.classList.remove('error','success');
+  if($('loginMessage')) $('loginMessage').textContent='Sessione protetta · Cloudflare Pages';
+}
+async function checkAuthentication(){
+  const message=$('loginMessage');
+  try{
+    const response=await fetch('/api/deal-radar/auth/status',{method:'GET',credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
+    const state=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(state.error||`HTTP ${response.status}`);
+    if(!state.configured){showLoginGate('Configurazione mancante: aggiungi il Secret DASHBOARD_PASSWORD in Cloudflare Pages Production.',true);$('loginSubmit').disabled=true;return;}
+    if(!state.signingReady){showLoginGate('Manca APP_ENCRYPTION_KEY oppure contiene meno di 32 caratteri.',true);$('loginSubmit').disabled=true;return;}
+    $('loginSubmit').disabled=false;
+    if(state.authenticated){hideLoginGate();await boot();}
+    else showLoginGate('Inserisci la password per continuare.');
+  }catch(error){showLoginGate(`Impossibile verificare la sessione: ${error.message}`,true);}
+}
+$('loginForm')?.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const button=$('loginSubmit'),password=$('loginPassword').value;
+  if(!password){showLoginGate('Inserisci la password.',true);return;}
+  button.disabled=true;button.textContent='VERIFICA IN CORSO...';
+  try{
+    const response=await fetch('/api/deal-radar/auth/login',{method:'POST',credentials:'same-origin',headers:{'Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify({password})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data.error||`Accesso non riuscito (HTTP ${response.status}).`);
+    $('loginPassword').value='';hideLoginGate();toast('Accesso effettuato.');await boot();
+  }catch(error){showLoginGate(error.message,true);}
+  finally{button.disabled=false;button.textContent='ACCEDI →';}
+});
+$('logoutBtn')?.addEventListener('click',async()=>{
+  try{
+    await fetch('/api/deal-radar/auth/logout',{method:'POST',credentials:'same-origin',headers:{'Accept':'application/json','Content-Type':'application/json'}});
+  }catch{}
+  if(searchPollTimer){clearInterval(searchPollTimer);searchPollTimer=null;}
+  $('loginPassword').value='';showLoginGate('Sei uscito da FogLabs Deal Radar.');
+});
+
 // PWA: install prompt and offline app shell. API requests are never cached by sw.js.
 let deferredInstallPrompt = null;
 const installAppButton = $('installAppBtn');
@@ -320,6 +409,6 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   });
 }
 
-boot();
+checkAuthentication();
 </script>
 </body></html>

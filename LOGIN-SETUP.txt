@@ -1,0 +1,11 @@
+FOGLABS DEAL RADAR — RIATTIVAZIONE LOGIN
+
+1. Nel repository Pages sostituisci `lib/deal-radar-core.js` e `public/deal-radar/index.html` con quelli di questa ZIP. Aggiungi `tests/auth.test.js` e aggiorna `public/deal-radar/sw.js`.
+2. In Cloudflare → Workers & Pages → bug richard edition → Settings → Variables and Secrets → Production crea un Secret chiamato esattamente `DASHBOARD_PASSWORD`.
+3. Inserisci una password lunga almeno 12 caratteri. Non inviarla in chat e non inserirla nel repository.
+4. Mantieni il Secret `APP_ENCRYPTION_KEY` già utilizzato per cifrare i dati D1; deve essere lungo almeno 32 caratteri. Non cambiarlo, altrimenti le credenziali già cifrate in D1 non saranno più decifrabili.
+5. Salva e fai un nuovo deployment Pages.
+6. Apri `/deal-radar/`, inserisci la password, e verifica che la dashboard si apra. Il pulsante ESCI chiude la sessione.
+
+Sessione: 8 ore. Cookie: HttpOnly; Secure; SameSite=Strict. Dopo 5 tentativi errati scatta un blocco temporaneo tramite D1.
+Nessun Cron, nessuno Scheduler, nessun altro provider AI. AI Horde resta l'unica IA.

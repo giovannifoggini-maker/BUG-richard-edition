@@ -1,4 +1,4 @@
-const CACHE_NAME = "foglabs-deal-radar-pwa-v4";
+const CACHE_NAME = "foglabs-deal-radar-pwa-v5-login";
 const APP_SCOPE = "/deal-radar/";
 const APP_SHELL = [
   "/deal-radar/",

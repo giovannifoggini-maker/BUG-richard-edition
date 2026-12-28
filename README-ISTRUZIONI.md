@@ -56,7 +56,7 @@ Configurazione richiesta:
 - D1 binding: nome esatto `DB`, collegato al database `foglabs-deal-radar`.
 - Secret: `APP_ENCRYPTION_KEY`, stringa casuale di almeno 32 caratteri, usata per cifrare webhook e credenziali salvate in D1.
 - Nessun binding Workers AI `AI`.
-- Nessun secret `DASHBOARD_PASSWORD`: la dashboard non ha login interno.
+- Configura il Secret `DASHBOARD_PASSWORD` per proteggere la dashboard.
 
 La prima richiesta API inizializza/aggiorna lo schema D1. La migrazione schema v7 conserva prodotti e storico, aggiunge il tracciamento dei ricontrolli prezzo e la deduplicazione delle notifiche Google Chat. AI Horde resta l’unico provider AI supportato.
 
@@ -100,7 +100,7 @@ Da ambiente Node.js esegui `node --test tests/web-search.test.js`. I test simula
 
 ## Sicurezza
 
-La dashboard è senza login, come richiesto. `APP_ENCRYPTION_KEY` cifra i segreti salvati in D1 ma non autentica chi può modificare le impostazioni. Non inserire webhook o credenziali personali in un pannello pubblico senza proteggerlo con Cloudflare Access o regole equivalenti.
+La dashboard richiede una password impostata nel Secret Cloudflare `DASHBOARD_PASSWORD`. Le sessioni durano 8 ore e usano cookie HttpOnly, Secure e SameSite=Strict firmati con `APP_ENCRYPTION_KEY`. I tentativi errati sono limitati tramite D1 `login_throttle`.
 
 
 
@@ -114,8 +114,8 @@ La dashboard esegue soltanto il polling temporaneo necessario a completare una r
 Non configurare `CRON_SECRET`, non creare un Worker scheduler e non aggiungere Cron Triggers.
 
 
-## Correzione fallback motori web (503/404)
+## Accesso alla dashboard (reintrodotto)
 
-Aggiornamento: il motore usa Purili → Searchia → Firecrawl Search keyless. AI Horde resta l'unica IA. Firecrawl non richiede una chiave, ma il servizio anonimo ha limiti giornalieri per IP e può rispondere HTTP 429.
+In Cloudflare Pages → `bug richard edition` → Settings → Variables and Secrets → Production, crea il Secret `DASHBOARD_PASSWORD` con una password lunga almeno 12 caratteri. Mantieni `APP_ENCRYPTION_KEY` (almeno 32 caratteri): viene usata anche per firmare le sessioni, senza sostituire la chiave di cifratura D1. Dopo aver salvato il Secret, esegui un nuovo deployment.
 
-Per installare la correzione, sostituisci `lib/deal-radar-core.js` e `tests/web-search.test.js` nel repository Pages, integra i README aggiornati e fai commit/push. Non sono richiesti nuovi binding, secret, API key o scheduler. Mantieni `DB` e `APP_ENCRYPTION_KEY`.
+La pagina `/deal-radar/` mostra un login Macintosh. Le API applicative richiedono una sessione valida. `/api/deal-radar/auth/status`, `/auth/login`, `/auth/logout` e `/health` sono gli endpoint pubblici necessari alla gestione dell'accesso. Il cookie è HttpOnly, Secure, SameSite=Strict e scade dopo 8 ore. Dopo 5 tentativi errati l'indirizzo IP viene temporaneamente bloccato tramite D1.
