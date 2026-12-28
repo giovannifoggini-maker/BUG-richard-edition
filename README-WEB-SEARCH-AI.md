@@ -28,3 +28,10 @@ Sono necessari soltanto D1 binding `DB` e secret `APP_ENCRYPTION_KEY`. AI Horde 
 ## Aggiornamenti prezzi e notifiche
 
 Non esiste un refresh automatico periodico. Le ricerche, i ricontrolli e gli eventuali invii Google Chat vengono eseguiti soltanto dopo un comando manuale nella dashboard. Il polling durante una sessione serve esclusivamente a leggere lo stato di un job AI Horde già avviato.
+
+
+### Fallback SearXNG
+
+Se Purili è indisponibile (5xx) e Searchia non risponde (404/5xx), il backend usa fino a due istanze SearXNG pubbliche che supportano il formato JSON. L'API usa `GET /search?q=...&format=json`. Alcune istanze disabilitano JSON e rispondono 403; in quel caso il sistema prova l'istanza successiva. Se un'istanza risponde 429, non vengono ruotate altre istanze per aggirare il limite.
+
+SearXNG è un motore di ricerca aggregato, non un modello AI. AI Horde resta l'unica IA. La lista delle istanze pubbliche è soggetta a variazioni; consultare https://searx.space/ per lo stato aggiornato.

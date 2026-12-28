@@ -119,3 +119,10 @@ Non configurare `CRON_SECRET`, non creare un Worker scheduler e non aggiungere C
 In Cloudflare Pages → `bug richard edition` → Settings → Variables and Secrets → Production, crea il Secret `DASHBOARD_PASSWORD` con una password lunga almeno 12 caratteri. Mantieni `APP_ENCRYPTION_KEY` (almeno 32 caratteri): viene usata anche per firmare le sessioni, senza sostituire la chiave di cifratura D1. Dopo aver salvato il Secret, esegui un nuovo deployment.
 
 La pagina `/deal-radar/` mostra un login Macintosh. Le API applicative richiedono una sessione valida. `/api/deal-radar/auth/status`, `/auth/login`, `/auth/logout` e `/health` sono gli endpoint pubblici necessari alla gestione dell'accesso. Il cookie è HttpOnly, Secure, SameSite=Strict e scade dopo 8 ore. Dopo 5 tentativi errati l'indirizzo IP viene temporaneamente bloccato tramite D1.
+
+
+## Recupero ricerca web
+
+La ricerca ora usa Purili come primo indice, Searchia come secondo e SearXNG su istanze pubbliche come terzo fallback. Non vengono aggiunte altre IA: AI Horde resta l'unico modello usato per l'analisi. Se Purili restituisce 5xx, viene effettuato un solo retry con backoff e le query successive Purili vengono saltate. Se Searchia restituisce 404 si prova l'host canonico alternativo; HTTP 429 non viene aggirato. SearXNG usa fino a due istanze pubbliche e si ferma su HTTP 429. Le istanze pubbliche possono disabilitare il formato JSON o non essere disponibili.
+
+Per le richieste a SearXNG, la query del prodotto viene inviata all'operatore dell'istanza pubblica selezionata: non includere informazioni personali nelle ricerche.
