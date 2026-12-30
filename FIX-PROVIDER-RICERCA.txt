@@ -1,0 +1,13 @@
+FOGLABS DEAL RADAR — FIX MOTORI DI RICERCA
+
+Per aggiornare il repository Pages `bug richard edition`:
+1. Sostituisci `lib/deal-radar-core.js`.
+2. Sostituisci `tests/web-search.test.js`.
+3. Integra i README aggiornati se vuoi conservare la documentazione.
+4. Non sovrascrivere `public/index.html`, la dashboard, le route Pages, le migrazioni o gli altri file già funzionanti.
+5. Non modificare D1 `DB`, `APP_ENCRYPTION_KEY` o `DASHBOARD_PASSWORD`.
+6. Fai commit/push sul branch Production e attendi il deployment Pages.
+
+Non servono nuove API key o nuovi binding. Firecrawl viene chiamato in modalità keyless (senza header Authorization). Bing RSS è pubblico ma non offre garanzia di servizio. SearXNG è stato rimosso.
+
+La release mantiene login, soglia rating configurabile, modalità prezzo corrente, Google Chat su richiesta manuale, PWA e nessun Cron.

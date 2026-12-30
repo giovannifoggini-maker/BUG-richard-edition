@@ -9,3 +9,16 @@ COLLAUDO RICERCA
 7. Solo risultati con rating verificabile pari o superiore alla soglia regolabile (0–5, passi di 0,5) vengono mostrati; anche a soglia 0 il rating deve essere verificabile.
 8. AI Horde può risultare queued: il testo AI viene aggiornato dal polling ogni 5 secondi, fino al limite in UI.
 9. API health: /api/deal-radar/health deve restituire ok:true e database:connected.
+
+
+## Recupero ricerca web (release aggiornata)
+
+La ricerca usa Purili, Searchia (solo host canonico www.searchia.com/api), Bing RSS pubblico e Firecrawl Search keyless. Bing RSS è una superficie pubblica non contrattuale; Firecrawl keyless ha limiti giornalieri per IP. I codici 429/503 vengono rispettati senza raffiche di richieste. AI Horde resta l’unica IA.
+
+
+Ricerca fallback aggiornata: Purili → Searchia (www.searchia.com/api) → Bing RSS → Firecrawl Search keyless. AI Horde resta l’unica IA. I limiti HTTP 429/503 vengono rispettati.
+
+
+Nota della release: il provider SearXNG è stato rimosso. La ricerca usa Purili, Searchia, Bing RSS e Firecrawl Search keyless; AI Horde resta l’unica IA.
+
+Nota: Purili non viene riprovato automaticamente dopo un 503; la ricerca passa agli altri provider.

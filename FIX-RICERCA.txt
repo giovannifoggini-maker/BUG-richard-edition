@@ -9,3 +9,16 @@ FIX RICERCA — BUILD 26-12-2026
 7. L'interfaccia distingue ricerca completa, ricerca parziale, AI in coda e fallback locale.
 8. Gli errori AI ora riportano una diagnosi del provider, senza fingere che il fallback locale sia un'analisi AI.
 9. Le ricerche generiche (es. "asus rog") non etichettano modelli diversi come lo stesso SKU più economico.
+
+
+## Recupero ricerca web (release aggiornata)
+
+La ricerca usa Purili, Searchia (solo host canonico www.searchia.com/api), Bing RSS pubblico e Firecrawl Search keyless. Bing RSS è una superficie pubblica non contrattuale; Firecrawl keyless ha limiti giornalieri per IP. I codici 429/503 vengono rispettati senza raffiche di richieste. AI Horde resta l’unica IA.
+
+
+Ricerca fallback aggiornata: Purili → Searchia (www.searchia.com/api) → Bing RSS → Firecrawl Search keyless. AI Horde resta l’unica IA. I limiti HTTP 429/503 vengono rispettati.
+
+
+Nota della release: il provider SearXNG è stato rimosso. La ricerca usa Purili, Searchia, Bing RSS e Firecrawl Search keyless; AI Horde resta l’unica IA.
+
+Nota: Purili non viene riprovato automaticamente dopo un 503; la ricerca passa agli altri provider.

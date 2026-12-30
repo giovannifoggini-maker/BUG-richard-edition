@@ -20,3 +20,11 @@ La ricerca interroga in sequenza questi domini tramite l'indice Purili:
 È inoltre eseguita una ricerca generale; Searchia viene usato come secondo indice quando serve. Nessun API key dei negozi è richiesto.
 
 Verifica: GET /api/deal-radar/search/config deve mostrare i domini in `sites`, `planner` deve indicare un piano multi-sito preimpostato e `aiPlannerEnabled` deve essere false. Questo `false` è corretto: non c'è una seconda IA per costruire le query.
+
+
+Ricerca fallback aggiornata: Purili → Searchia (www.searchia.com/api) → Bing RSS → Firecrawl Search keyless. AI Horde resta l’unica IA. I limiti HTTP 429/503 vengono rispettati.
+
+
+Nota della release: il provider SearXNG è stato rimosso. La ricerca usa Purili, Searchia, Bing RSS e Firecrawl Search keyless; AI Horde resta l’unica IA.
+
+Nota: Purili non viene riprovato automaticamente dopo un 503; la ricerca passa agli altri provider.

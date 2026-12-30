@@ -123,9 +123,9 @@ La pagina `/deal-radar/` mostra un login Macintosh. Le API applicative richiedon
 
 ## Recupero ricerca web
 
-La ricerca ora usa Purili come primo indice, Searchia come secondo e SearXNG su istanze pubbliche come terzo fallback. Non vengono aggiunte altre IA: AI Horde resta l'unico modello usato per l'analisi. Se Purili restituisce 5xx, viene effettuato un solo retry con backoff e le query successive Purili vengono saltate. Se Searchia restituisce 404 si prova l'host canonico alternativo; HTTP 429 non viene aggirato. SearXNG usa fino a due istanze pubbliche e si ferma su HTTP 429. Le istanze pubbliche possono disabilitare il formato JSON o non essere disponibili.
+La ricerca usa Purili, Searchia (solo host canonico `https://www.searchia.com/api`), Bing RSS pubblico e Firecrawl Search keyless. AI Horde è l’unica IA. Bing RSS è una superficie pubblica senza SLA; Firecrawl keyless non richiede chiave ma ha limiti giornalieri per IP. Nessun provider viene bombardato dopo un 429/503.
 
-Per le richieste a SearXNG, la query del prodotto viene inviata all'operatore dell'istanza pubblica selezionata: non includere informazioni personali nelle ricerche.
+Le query vengono inviate soltanto ai provider sopra elencati. Evita di inserire dati personali nelle ricerche; i motori pubblici possono applicare limiti o cambiare disponibilità.
 
 
 ## Soglia stelle configurabile e prezzi correnti
@@ -133,3 +133,15 @@ Per le richieste a SearXNG, la query del prodotto viene inviata all'operatore de
 Nelle impostazioni della dashboard trovi il cursore `VALUTAZIONE MINIMA PRODOTTO`, da 0 a 5 con passi di 0,5. La soglia viene salvata in D1 (`app_settings.min_rating`) e applicata a ricerca web, archivio, scansione manuale e notifiche Google Chat. Anche con soglia 0, i prodotti senza una valutazione verificabile restano esclusi.
 
 Questa versione confronta esclusivamente i prezzi correnti trovati nella singola ricerca o controllo manuale. Non conserva serie temporali, non confronta vecchi e nuovi prezzi, non calcola sconti, non mostra grafici storici e non invia avvisi in caso di variazione. D1 conserva solo l’ultimo prezzo noto per prodotto. Le colonne e la tabella legacy `price_history` restano per compatibilità con il database precedente, ma non vengono lette o aggiornate.
+
+
+## Recupero ricerca web (release aggiornata)
+
+La ricerca usa Purili, Searchia (solo host canonico www.searchia.com/api), Bing RSS pubblico e Firecrawl Search keyless. Bing RSS è una superficie pubblica non contrattuale; Firecrawl keyless ha limiti giornalieri per IP. I codici 429/503 vengono rispettati senza raffiche di richieste. AI Horde resta l’unica IA.
+
+
+
+
+## Ricerca web aggiornata
+
+Ordine: Purili → Searchia (`www.searchia.com/api`) → Bing RSS → Firecrawl Search keyless. Il provider SearXNG è stato rimosso. Purili non ripete richieste dopo un errore 503; Searchia viene chiamato una volta al suo endpoint documentato; Bing RSS usa un feed di ricerca pubblico; Firecrawl keyless non invia header Authorization e rispetta i limiti giornalieri per IP. AI Horde resta l’unica IA.

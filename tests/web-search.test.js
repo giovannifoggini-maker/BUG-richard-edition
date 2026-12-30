@@ -16,8 +16,12 @@ function fakeResult(domain, i = 1) {
   };
 }
 
-function mockPuriliAndSearchia({ failPuriliCount = 0 } = {}) {
-  const calls = { purili: [], searchia: [] };
+function rssItem(domain, i = 1) {
+  return `<item><title><![CDATA[Samsung 990 Pro 2 TB SSD - ${domain}]]></title><link>https://${domain}/product/ssd-${i}</link><description><![CDATA[Prezzo € ${119 + i},90 valutazione 4,6/5 stelle e 125 recensioni]]></description></item>`;
+}
+
+function mockPuriliAndSearchia({ failPuriliCount = 0, searchiaStatus = 200, bingEmpty = false, firecrawlEmpty = false } = {}) {
+  const calls = { purili: [], searchia: [], bing: [], firecrawl: [], searx: [] };
   let failures = 0;
   globalThis.fetch = async (input, init = {}) => {
     const url = new URL(String(input));
@@ -36,15 +40,29 @@ function mockPuriliAndSearchia({ failPuriliCount = 0 } = {}) {
     }
     if (url.hostname === "www.searchia.com" && url.pathname === "/api") {
       calls.searchia.push(JSON.parse(init.body || "{}").query);
+      if (searchiaStatus !== 200) return new Response("error", { status: searchiaStatus });
       return new Response(JSON.stringify({
         query: "test", type: "web", page: 0,
-        results: { web: { results: [fakeResult("eprice.it", 77)] } },
-        related: []
+        results: { web: { results: [fakeResult("eprice.it", 77)] } }, related: []
       }), { status: 200, headers: { "content-type": "application/json" } });
     }
-    if (url.hostname === "www.searchia.com" && url.pathname === "/api/") {
-      calls.searchia.push(JSON.parse(init.body || "{}").query);
-      return new Response(JSON.stringify({ results: { web: { results: [fakeResult("eprice.it", 78)] } } }), { status: 200 });
+    if (url.hostname === "searchia.com") {
+      throw new Error("Il codice non deve chiamare l'host Searchia senza www");
+    }
+    if (url.hostname === "www.bing.com" && url.pathname === "/search") {
+      calls.bing.push(url.searchParams.get("q") || "");
+      const domain = calls.bing.length === 1 ? "amazon.it" : "mediaworld.it";
+      const xml = bingEmpty ? "<rss><channel></channel></rss>" : `<rss><channel>${rssItem(domain,calls.bing.length)}</channel></rss>`;
+      return new Response(xml, { status: 200, headers: { "content-type": "application/rss+xml" } });
+    }
+    if (url.hostname === "api.firecrawl.dev" && url.pathname === "/v2/search") {
+      calls.firecrawl.push(JSON.parse(init.body || "{}"));
+      const web = firecrawlEmpty ? [] : [fakeResult("unieuro.it", 89)];
+      return new Response(JSON.stringify({ success: true, data: { web } }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (["shrt.win", "searx.ononoki.org", "www.isci.si"].includes(url.hostname) && url.pathname === "/search") {
+      calls.searx.push(url.hostname);
+      return new Response(JSON.stringify({ results: [] }), { status: 200, headers: { "content-type": "application/json" } });
     }
     if (url.hostname === "puri.li" && url.pathname === "/api/context") {
       return new Response(JSON.stringify({ content: "SSD NVMe 2 TB rating 4,6/5 stelle", coverage: "stored-extracted-passages" }), { status: 200 });
@@ -95,7 +113,7 @@ test("la ricerca esegue query site: in sequenza su più negozi e riporta i domin
     for (const domain of ["amazon.it", "ebay.it", "mediaworld.it", "unieuro.it", "euronics.it", "aliexpress.com", "idealo.it", "trovaprezzi.it"]) {
       assert.ok(searchedQueries.some(q => q.includes(`site:${domain}`)), `domain not queried: ${domain}`);
     }
-    assert.equal(result.queriesUsed, 10);
+    assert.equal(result.queriesUsed, 12);
     assert.equal(result.sitesAttempted.length, 8);
     assert.ok(result.sitesWithResults.length >= 7);
     assert.ok(result.items.length > 0);
@@ -107,18 +125,21 @@ test("Searchia viene usato come secondo indice e il parser legge il campo result
   try {
     const result = await runWebSearch("Samsung 990 Pro 2 TB", {});
     assert.equal(calls.searchia.length, 1);
+    assert.equal(calls.bing.length, 2);
     assert.ok(result.engineStatus.some(x => x.source === "Searchia" && x.ok));
     assert.ok(result.items.some(x => new URL(x.url).hostname === "eprice.it"));
+    assert.ok(result.items.some(x => new URL(x.url).hostname === "amazon.it"));
   } finally { globalThis.fetch = originalFetch; }
 });
 
-test("una risposta Purili 503 apre il circuito dopo un solo retry e salta le query restanti", async () => {
+test("una risposta Purili 503 apre subito il circuito e salta le query restanti", async () => {
   const calls = mockPuriliAndSearchia({ failPuriliCount: 10 });
   try {
     const result = await runWebSearch("Samsung 990 Pro 2 TB", {});
-    assert.equal(calls.purili.length, 2);
+    assert.equal(calls.purili.length, 1);
     assert.equal(calls.searchia.length, 1);
-    assert.ok(result.engineStatus.some(x => String(x.error || "").includes("query successive saltate")));
+    assert.ok(result.engineStatus.some(x => String(x.error || "").includes("Circuito aperto")));
+    assert.equal(calls.bing.length, 2);
   } finally { globalThis.fetch = originalFetch; }
 });
 
@@ -180,40 +201,63 @@ test("il piano multi-sito non inserisce un binding Workers AI obbligatorio", () 
 });
 
 
-test("SearXNG entra come terzo motore quando Purili è 503 e Searchia restituisce 404", async () => {
-  const calls = { purili: 0, searchia: 0, searx: 0 };
+test("Searchia chiama solo l'endpoint canonico documentato con www", async () => {
+  const calls = mockPuriliAndSearchia({ failPuriliCount: 2 });
+  try {
+    const result = await runWebSearch("Sony WH-1000XM5", {});
+    assert.equal(calls.searchia.length, 1);
+    assert.ok(result.engineStatus.some(x => x.source === "Searchia" && x.ok));
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("Bing RSS entra come fallback senza chiave API quando Purili e Searchia falliscono", async () => {
+  const calls = mockPuriliAndSearchia({ failPuriliCount: 2, searchiaStatus: 404 });
+  try {
+    const result = await runWebSearch("Sony WH-1000XM5", {});
+    assert.equal(calls.bing.length, 2);
+    assert.ok(result.engineStatus.some(x => x.source === "Bing RSS" && x.ok && x.results > 0));
+    assert.ok(result.items.some(x => x.source === "Bing RSS Search"));
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("Firecrawl keyless entra dopo Bing senza inviare Authorization", async () => {
+  const calls = mockPuriliAndSearchia({ failPuriliCount: 2, searchiaStatus: 404, bingEmpty: true });
+  try {
+    const result = await runWebSearch("Sony WH-1000XM5", {});
+    assert.equal(calls.firecrawl.length, 1);
+    assert.ok(result.engineStatus.some(x => x.source === "Firecrawl" && x.ok));
+    assert.ok(result.items.some(x => x.source === "Firecrawl Search keyless"));
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("se tutti gli indici pubblici falliscono, la ricerca restituisce diagnostica e non tenta SearXNG", async () => {
+  const calls = { purili: 0, searchia: 0, bing: 0, firecrawl: 0 };
   globalThis.fetch = async (input, init = {}) => {
     const url = new URL(String(input));
     if (url.hostname === "puri.li" && url.pathname === "/api/search") {
       calls.purili++;
-      return new Response(JSON.stringify({ error: "index unavailable" }), { status: 503, headers: { "content-type": "application/json", "retry-after": "0" } });
+      return new Response("unavailable", { status: 503, headers: { "content-type": "text/plain" } });
     }
-    if ((url.hostname === "www.searchia.com" || url.hostname === "searchia.com") && url.pathname === "/api") {
+    if (url.hostname === "www.searchia.com" && url.pathname === "/api") {
       calls.searchia++;
-      return new Response("Not found", { status: 404, headers: { "content-type": "text/plain" } });
+      return new Response("Not found", { status: 404 });
     }
-    if (["shrt.win", "searx.ononoki.org", "www.isci.si"].includes(url.hostname) && url.pathname === "/search") {
-      calls.searx++;
-      const query = url.searchParams.get("q") || "";
-      return new Response(JSON.stringify({ results: [
-        { title: "Sony WH-1000XM5 cuffie wireless", url: "https://example-product.test/sony-wh1000xm5", content: "Cuffie over ear wireless Sony WH-1000XM5, prezzo € 249,90, rating 4.6/5 stars" }
-      ], number_of_results: 1 }), { status: 200, headers: { "content-type": "application/json" } });
+    if (url.hostname === "www.bing.com" && url.pathname === "/search") {
+      calls.bing++;
+      return new Response("<rss><channel></channel></rss>", { status: 200, headers: { "content-type": "application/rss+xml" } });
     }
-    if (url.hostname === "puri.li" && url.pathname === "/api/context") {
-      return new Response(JSON.stringify({ content: "Cuffie Sony WH-1000XM5 rating 4.6/5 stars", coverage: "stored-extracted-passages" }), { status: 200, headers: { "content-type": "application/json" } });
+    if (url.hostname === "api.firecrawl.dev" && url.pathname === "/v2/search") {
+      calls.firecrawl++;
+      return new Response(JSON.stringify({ success: true, data: { web: [] } }), { status: 200, headers: { "content-type": "application/json" } });
     }
-    if (url.protocol === "https:") {
-      return new Response("<html><head><title>Product</title></head><body>Product</body></html>", { status: 200, headers: { "content-type": "text/html" } });
-    }
-    throw new Error(`Unexpected fetch ${url}`);
+    throw new Error(`Richiesta inattesa: ${url}`);
   };
   try {
-    const result = await runWebSearch("Sony WH-1000XM5", {});
-    assert.equal(calls.purili, 2);
-    assert.equal(calls.searchia, 2);
-    assert.equal(calls.searx, 4);
-    assert.ok(result.engineStatus.some(x => x.source === "SearXNG" && x.ok));
-    assert.ok(result.items.some(x => x.source === "SearXNG public instance"));
+    await assert.rejects(() => runWebSearch("Sony WH-1000XM5", {}), /Purili|Searchia|Bing RSS|Firecrawl/);
+    assert.equal(calls.purili, 1);
+    assert.equal(calls.searchia, 1);
+    assert.equal(calls.bing, 2);
+    assert.equal(calls.firecrawl, 1);
   } finally { globalThis.fetch = originalFetch; }
 });
 
