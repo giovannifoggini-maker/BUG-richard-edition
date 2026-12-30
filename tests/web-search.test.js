@@ -218,3 +218,34 @@ test("SearXNG entra come terzo motore quando Purili è 503 e Searchia restituisc
 });
 
 test.after(() => { globalThis.fetch = originalFetch; });
+
+
+test("la soglia minima di rating è configurabile a mezze stelle", () => {
+  const base = {
+    title: "Sony WH-1000XM5 cuffie wireless",
+    description: "Cuffie over-ear Sony WH-1000XM5",
+    currentPrice: 199.99,
+    ratingValue: 2.8,
+    ratingSource: "Schema.org AggregateRating",
+    searchKind: "exact",
+    relevance: 1
+  };
+  assert.equal(assessProductMatch("Sony WH-1000XM5", base, 3).ratingEligible, false);
+  assert.equal(assessProductMatch("Sony WH-1000XM5", base, 2.5).ratingEligible, true);
+  assert.equal(assessProductMatch("Sony WH-1000XM5", base, 3.5).ratingEligible, false);
+  assert.equal(assessProductMatch("Sony WH-1000XM5", { ...base, ratingSource: "" }, 0).ratingEligible, false);
+});
+
+
+test("soglia 0 non ammette prodotti privi del valore rating anche se hanno una fonte testuale", () => {
+  const item = {
+    title: "Sony WH-1000XM5 cuffie wireless",
+    description: "Cuffie over-ear Sony WH-1000XM5",
+    currentPrice: 199.99,
+    ratingValue: null,
+    ratingSource: "pagina prodotto",
+    searchKind: "exact",
+    relevance: 1
+  };
+  assert.equal(assessProductMatch("Sony WH-1000XM5", item, 0).ratingEligible, false);
+});

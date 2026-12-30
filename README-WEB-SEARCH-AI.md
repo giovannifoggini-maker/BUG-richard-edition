@@ -18,7 +18,7 @@ Il codice esegue le query Purili in sequenza con pausa, retry limitato e circuit
 
 ## Rating e prezzi
 
-Il rating deve essere verificabile e almeno 3/5. Prodotti senza voto verificabile o sotto soglia vengono esclusi. I prezzi devono essere presenti nelle evidenze; spedizione e disponibilità vanno verificate nella pagina del venditore.
+Il rating deve essere verificabile e almeno la soglia configurata (0–5, passi di 0,5). Prodotti senza voto verificabile o sotto soglia vengono esclusi. I prezzi devono essere presenti nelle evidenze; spedizione e disponibilità vanno verificate nella pagina del venditore.
 
 ## Cloudflare Pages
 

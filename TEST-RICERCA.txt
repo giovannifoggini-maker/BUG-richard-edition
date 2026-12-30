@@ -6,6 +6,6 @@ COLLAUDO RICERCA
 4. Premi CERCA SUL WEB + AI oppure Invio.
 5. Il riepilogo deve mostrare Searchia/Purili e il numero di richieste/risultati per indice.
 6. Se Searchia è 429, Purili viene comunque interrogato senza riprovare Searchia.
-7. Solo risultati con rating verificabile >= 3/5 vengono mostrati; zero risultati può essere corretto se gli indici non espongono rating verificabili.
+7. Solo risultati con rating verificabile pari o superiore alla soglia regolabile (0–5, passi di 0,5) vengono mostrati; anche a soglia 0 il rating deve essere verificabile.
 8. AI Horde può risultare queued: il testo AI viene aggiornato dal polling ogni 5 secondi, fino al limite in UI.
 9. API health: /api/deal-radar/health deve restituire ok:true e database:connected.

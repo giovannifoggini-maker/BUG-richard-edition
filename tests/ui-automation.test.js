@@ -27,13 +27,19 @@ test("automatic Google Chat option is exposed and saved", () => {
 test("automatic refresh and Cron scheduler are intentionally disabled", async () => {
   assert.doesNotMatch(core, /async scheduled\s*\(/);
   assert.doesNotMatch(core, /\/api\/cron\/run/);
-  assert.match(html, /RICONTROLLO AUTOMATICO · DISATTIVATO/);
+  assert.match(html, /RICERCA AUTOMATICA PERIODICA · DISATTIVATA/);
 });
 
-test("price recheck and chat dedupe are in backend", () => {
-  assert.match(core, /refreshTrackedProductPrices/);
+test("prices are current-search only: no historic refresh or price-change notifications", () => {
+  assert.doesNotMatch(core, /refreshTrackedProductPrices/);
   assert.match(core, /notification_log/);
   assert.match(core, /pollPendingWebSearchSessions/);
+  assert.match(core, /last_notified_price=NULL,last_price_check_at=NULL/);
+  assert.doesNotMatch(core, /last_notified_price\s*[<>]=?\s*\?|last_analyzed_price\s*[<>]=?\s*\?/);
+  assert.match(core, /sha256\(`\$\{productIdValue\}\|\$\{notificationType\}`\)/);
+  assert.match(core, /VALUES\(\?,\?,0,\?,'pending',\?\)/);
+  assert.doesNotMatch(core, /INSERT\s+INTO\s+price_history|SELECT[\s\S]+FROM\s+price_history/i);
+  assert.doesNotMatch(core, /oldPrice|discountPercentage|chartUrl|history:\s*\[\]/);
 });
 
 test("tutti i riferimenti DOM statici usati dal pannello hanno un elemento HTML", () => {

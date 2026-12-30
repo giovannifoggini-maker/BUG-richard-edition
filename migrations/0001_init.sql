@@ -19,8 +19,8 @@ CREATE TABLE IF NOT EXISTS web_search_sessions (
 );
 CREATE INDEX IF NOT EXISTS idx_web_search_sessions_created ON web_search_sessions(created_at DESC);
 
--- Schema v4: rating fields used by the mandatory >= 3/5 product gate.
+-- Rating fields: la soglia è configurabile nelle impostazioni da 0 a 5 stelle.
 
--- Schema v7: automatic 5-minute rechecks and idempotent Google Chat notifications.
+-- Schema v8: deduplicazione notifiche per prodotto. La tabella price_history è legacy e non viene usata.
 CREATE TABLE IF NOT EXISTS notification_log (id TEXT PRIMARY KEY, product_id TEXT NOT NULL, price REAL NOT NULL, notification_type TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL, sent_at TEXT, last_error TEXT);
 CREATE INDEX IF NOT EXISTS idx_notification_log_product ON notification_log(product_id, created_at DESC);

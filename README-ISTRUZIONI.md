@@ -37,10 +37,10 @@ Questi sono indici web pubblici: `site:negozio` restringe la ricerca alle pagine
 Un prodotto entra nella classifica soltanto se:
 
 1. Il suo rating è esposto da una fonte verificabile (per esempio Schema.org AggregateRating, microdata o meta tag del prodotto).
-2. Il rating è pari o superiore a **3,0/5**.
+2. Il rating è pari o superiore alla soglia configurata nelle impostazioni (0–5, a passi di 0,5). A 0 resta obbligatoria una valutazione verificabile.
 3. È possibile identificare il prodotto e classificare la corrispondenza con la ricerca.
 
-I prodotti senza rating verificabile o sotto 3/5 vengono esclusi. Le stelle non vengono inventate. I modelli esatti sono separati dalle alternative correlate, così non si confronta un prodotto di categoria o capacità diversa come se fosse lo stesso.
+I prodotti senza rating verificabile o sotto la soglia configurata vengono esclusi. Le stelle non vengono inventate. I modelli esatti sono separati dalle alternative correlate, così non si confronta un prodotto di categoria o capacità diversa come se fosse lo stesso.
 
 I risultati con prezzo numerico verificato sono ordinati dal più economico. Il prezzo indicato è il più basso trovato fra le pagine indicizzate e consultabili, non una garanzia del minimo assoluto di tutto il mercato. Spedizione, disponibilità, coupon, IVA e prezzo finale vanno ricontrollati sul venditore.
 
@@ -58,7 +58,7 @@ Configurazione richiesta:
 - Nessun binding Workers AI `AI`.
 - Configura il Secret `DASHBOARD_PASSWORD` per proteggere la dashboard.
 
-La prima richiesta API inizializza/aggiorna lo schema D1. La migrazione schema v7 conserva prodotti e storico, aggiunge il tracciamento dei ricontrolli prezzo e la deduplicazione delle notifiche Google Chat. AI Horde resta l’unico provider AI supportato.
+La prima richiesta API inizializza/aggiorna lo schema D1. Lo schema D1 v8 conserva l’ultimo prezzo corrente e le valutazioni; la tabella legacy `price_history` resta per compatibilità ma non viene letta o aggiornata. Le notifiche sono deduplicate per prodotto, non per prezzo. AI Horde resta l’unico provider AI supportato.
 
 ## Struttura da integrare nel repository
 
@@ -107,7 +107,7 @@ La dashboard richiede una password impostata nel Secret Cloudflare `DASHBOARD_PA
 
 ## Modalità operativa: solo manuale
 
-Non è configurato alcun Cron Trigger, scheduler o refresh periodico dei prezzi. La ricerca web e il pulsante **AVVIA CONTROLLO MANUALE** partono solo quando l'utente li attiva. Il controllo manuale può consultare i feed, ricontrollare le pagine già archiviate, aggiornare D1 e inviare le nuove offerte idonee a Google Chat se il webhook e l'opzione di invio sono configurati.
+Non è configurato alcun Cron Trigger, scheduler o refresh periodico dei prezzi. La ricerca web e il pulsante **AVVIA CONTROLLO MANUALE** partono solo quando l'utente li attiva. Il controllo manuale consulta i feed configurati, aggiorna soltanto l'ultimo prezzo corrente per prodotto e invia una sola notifica per prodotto a Google Chat quando trova un'offerta idonea.
 
 La dashboard esegue soltanto il polling temporaneo necessario a completare una ricerca/analisi AI Horde asincrona già avviata dall'utente; questo non avvia nuove ricerche né ricontrolli in background. Il clock nell'interfaccia si aggiorna solo per mostrare l'ora.
 
@@ -126,3 +126,10 @@ La pagina `/deal-radar/` mostra un login Macintosh. Le API applicative richiedon
 La ricerca ora usa Purili come primo indice, Searchia come secondo e SearXNG su istanze pubbliche come terzo fallback. Non vengono aggiunte altre IA: AI Horde resta l'unico modello usato per l'analisi. Se Purili restituisce 5xx, viene effettuato un solo retry con backoff e le query successive Purili vengono saltate. Se Searchia restituisce 404 si prova l'host canonico alternativo; HTTP 429 non viene aggirato. SearXNG usa fino a due istanze pubbliche e si ferma su HTTP 429. Le istanze pubbliche possono disabilitare il formato JSON o non essere disponibili.
 
 Per le richieste a SearXNG, la query del prodotto viene inviata all'operatore dell'istanza pubblica selezionata: non includere informazioni personali nelle ricerche.
+
+
+## Soglia stelle configurabile e prezzi correnti
+
+Nelle impostazioni della dashboard trovi il cursore `VALUTAZIONE MINIMA PRODOTTO`, da 0 a 5 con passi di 0,5. La soglia viene salvata in D1 (`app_settings.min_rating`) e applicata a ricerca web, archivio, scansione manuale e notifiche Google Chat. Anche con soglia 0, i prodotti senza una valutazione verificabile restano esclusi.
+
+Questa versione confronta esclusivamente i prezzi correnti trovati nella singola ricerca o controllo manuale. Non conserva serie temporali, non confronta vecchi e nuovi prezzi, non calcola sconti, non mostra grafici storici e non invia avvisi in caso di variazione. D1 conserva solo l’ultimo prezzo noto per prodotto. Le colonne e la tabella legacy `price_history` restano per compatibilità con il database precedente, ma non vengono lette o aggiornate.

@@ -8,4 +8,4 @@ Non serve il binding Workers AI e non serve una chiave Amazon/eBay/MediaWorld pe
 
 Il codice interroga un dominio per volta e applica un circuito di protezione dopo errori 5xx ripetuti. Il report mostra quali domini sono stati interrogati e su quali sono stati effettivamente trovati risultati.
 
-Il filtro di rating verificabile >=3/5 resta obbligatorio. I prodotti senza rating verificabile sono esclusi. Le alternative restano separate dal modello richiesto; non vengono trattate come identiche. Il prezzo più basso è quello trovato negli indici, non una garanzia del minimo assoluto sul web.
+Il filtro di rating verificabile >= soglia configurata resta obbligatorio. I prodotti senza rating verificabile sono esclusi. Le alternative restano separate dal modello richiesto; non vengono trattate come identiche. Il prezzo più basso è quello trovato negli indici, non una garanzia del minimo assoluto sul web.
